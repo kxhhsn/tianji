@@ -1,31 +1,44 @@
 /**
  * API Key 存储。
  * 原生端：expo-secure-store（Android Keystore / iOS Keychain 加密）
- * Web 端：localStorage（仅保存在当前浏览器）
+ * Web 端：浏览器没有安全的加密存储，按用户选择：
+ *   - 记住（默认）：localStorage，未加密，只在当前浏览器
+ *   - 不记住：sessionStorage，关闭标签页即清除
  */
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 const keyName = (providerId: string) => `mim_ai_key_${providerId.replace(/[^a-zA-Z0-9_.-]/g, '_')}`;
+const isWeb = Platform.OS === 'web';
 
 export async function getApiKey(providerId: string): Promise<string> {
   try {
-    if (Platform.OS === 'web') return globalThis.localStorage?.getItem(keyName(providerId)) ?? '';
+    if (isWeb) {
+      const name = keyName(providerId);
+      return globalThis.localStorage?.getItem(name) ?? globalThis.sessionStorage?.getItem(name) ?? '';
+    }
     return (await SecureStore.getItemAsync(keyName(providerId))) ?? '';
   } catch {
     return '';
   }
 }
 
-export async function setApiKey(providerId: string, key: string): Promise<void> {
+/** 保存 Key；空字符串表示删除。remember 只对网页版有效 */
+export async function setApiKey(providerId: string, key: string, remember = true): Promise<void> {
   const v = key.trim();
-  if (Platform.OS === 'web') {
-    if (v) globalThis.localStorage?.setItem(keyName(providerId), v);
-    else globalThis.localStorage?.removeItem(keyName(providerId));
+  const name = keyName(providerId);
+  if (isWeb) {
+    try {
+      globalThis.localStorage?.removeItem(name);
+      globalThis.sessionStorage?.removeItem(name);
+      if (v) (remember ? globalThis.localStorage : globalThis.sessionStorage)?.setItem(name, v);
+    } catch {
+      // 隐私模式等禁用存储时忽略：Key 仍在内存里，本次可用
+    }
     return;
   }
-  if (v) await SecureStore.setItemAsync(keyName(providerId), v);
-  else await SecureStore.deleteItemAsync(keyName(providerId));
+  if (v) await SecureStore.setItemAsync(name, v);
+  else await SecureStore.deleteItemAsync(name);
 }
 
 /** 用于界面展示：sk-ab…xy12 */

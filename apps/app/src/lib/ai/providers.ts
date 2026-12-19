@@ -38,6 +38,8 @@ export interface AiProvider {
   setup?: string[];
   /** 网页版不显示的使用说明步骤（setup 的下标，如只适用于网页版不可用的选项） */
   setupWebSkip?: number[];
+  /** App 里不显示的说明步骤下标（如只和网页版有关的跨域设置） */
+  setupNativeSkip?: number[];
   /**
    * 网页版不可用：平台服务器不允许浏览器跨域调用（CORS 预检不通过），网页里请求一定失败，
    * 网页版的平台列表里不显示（App 里正常可用）。2026-12 实测，见 docs/DEPLOY.md「AI 平台与网页版」。
@@ -249,13 +251,14 @@ export const AI_PROVIDERS: AiProvider[] = [
       // ollama.com 的接口不支持 CORS（预检返回 405），网页版不显示
       { label: 'Ollama 云端', url: 'https://ollama.com/v1', hint: '不用自己装，需要在 ollama.com 创建 Key', webUnsupported: true },
     ],
-    // 第 5 步讲 Ollama 云端，网页版不显示
+    // 第 5 步讲 Ollama 云端，网页版不显示；第 4 步讲网页跨域，App 里不显示（{origin} 换成本站网址）
     setupWebSkip: [4],
+    setupNativeSkip: [3],
     setup: [
       '在电脑上安装 Ollama（ollama.com/download），打开终端运行 ollama pull qwen3 下载一个模型（中文推荐通义千问 qwen 系列或 deepseek-r1）。',
       '网页版和 Ollama 在同一台电脑上：接口地址用「本机」http://localhost:11434/v1 即可。',
-      '手机上用：手机和电脑连同一个 Wi‑Fi；电脑上设置环境变量 OLLAMA_HOST=0.0.0.0 后重启 Ollama；接口地址填 http://电脑的局域网IP:11434/v1（电脑的 IP 在网络设置里能看到）。',
-      '网页版部署在别的网址上时，还要在电脑上设置 OLLAMA_ORIGINS=* 允许网页访问；https 网页只能连本机 localhost。',
+      '手机上用：手机和电脑连同一个 Wi‑Fi；电脑上设置环境变量 OLLAMA_HOST=0.0.0.0 后重启 Ollama；接口地址填 http://电脑的局域网IP:11434/v1（电脑的 IP 在网络设置里能看到）。这样同一网络里的设备都能访问 Ollama，只在家里信得过的 Wi‑Fi 这样设置，最好用电脑防火墙只允许自己手机的 IP 访问 11434 端口。',
+      '网页版部署在别的网址上时，还要在电脑上设置 OLLAMA_ORIGINS={origin}，只允许这个网站访问（不要设成 *，那样任何网页都能调用你的 Ollama）；https 网页只能连本机 localhost。',
       '不想自己装：选「Ollama 云端」，在 ollama.com/settings/keys 创建 Key 填进来，模型选带 cloud 的。',
     ],
   },

@@ -16,7 +16,8 @@
 - **解读**：日柱论命，性格、事业、财运、感情、健康；大运流年与人生 K 线。
 - **每日**：每日运势与提醒、灵签、黄历与择吉。
 - **双人与其他**：合婚、双人合盘、太岁、称骨、紫微斗数、姓名测试；可生成分享海报。
-- **AI 详批与问答**：可接入 DeepSeek、通义千问、豆包、Kimi、小米、Claude、OpenAI、Gemini、OpenRouter、Ollama 等 15 个平台，也可以自定义接口。用户填自己的 Key，Key 只保存在本机，请求从设备直连平台。
+- **AI 详批与问答**：可接入 DeepSeek、通义千问、豆包、Kimi、小米、Claude、OpenAI、Gemini、OpenRouter、Ollama 等平台，也可以自定义接口（网页版不显示浏览器无法直连的平台）。用户填自己的 Key，Key 只保存在本机，请求从设备直连平台。
+- **档案备份**：「我的 → 复制备份码」把全部档案变成一段文字，换手机、换浏览器时粘贴恢复。
 - **7 种界面语言**：简体中文、繁體中文、English、Français、Español、Русский、العربية（从右往左）。中文界面的命理解读是中文，其他语言界面是英文。
 
 ## 快速开始
@@ -38,6 +39,9 @@ npm run build:apk    # 构建 Android APK（产物在 dist/）
 **构建 APK** 需要 JDK 17 和 Android SDK，路径见 `scripts/build-apk.sh` 开头。
 没有签名配置时用调试签名。要用正式签名，把 `keystore.properties` 放在 `~/.mim/`（或用 `MIM_KEYSTORE_PROPS` 指定路径）；签名文件不要放进仓库。
 
+**发布 APK**：在 GitHub Actions 里运行「Android APK」工作流（推送 `v*` 标签也会自动运行），下载产物后在本机执行
+`bash scripts/sign-apk.sh <下载的 apk>` 换上正式签名。不在自己电脑上打发布包，是因为本机构建会把电脑用户名和目录写进原生库。
+
 **部署网页版**：用静态托管即可（Cloudflare Pages、Vercel、Netlify、国内云存储、Nginx），见 [docs/DEPLOY.md](docs/DEPLOY.md)。
 
 ## 目录
@@ -54,14 +58,15 @@ npm run build:apk    # 构建 Android APK（产物在 dist/）
 
 ## 隐私
 
-档案、设置、AI Key 都只保存在你自己的设备或浏览器里，应用本身没有后端。
-只有使用 AI 功能时，命盘描述和你的问题才会直接发给你选择的 AI 平台。详见 [SECURITY.md](SECURITY.md)。
+档案、设置、AI Key 都只保存在你自己的设备或浏览器里，应用本身没有后端，网页版也不加载任何第三方资源（字体随网站部署）。
+只有使用 AI 功能时，命盘（出生时间、性别和排盘结果，不含名字和出生地）和你的问题才会直接发给你选择的 AI 平台。详见 [SECURITY.md](SECURITY.md)。
 
 ## 致谢
 
 - [lunar-typescript](https://github.com/6tail/lunar-typescript)：农历、干支与节气
 - [iztro](https://github.com/SylarLong/iztro)：紫微斗数排盘
 - [Expo](https://expo.dev) / React Native
+- [Noto Serif SC](https://github.com/notofonts/noto-cjk)：网页版标题字体（SIL Open Font License 1.1）
 
 ## 免责声明
 

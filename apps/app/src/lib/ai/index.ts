@@ -14,6 +14,7 @@ import { Platform } from 'react-native';
 import { useChart, useProfile } from '@/lib/bazi';
 import { t, useLocale, useT, type AppLocale } from '@/lib/i18n';
 import { useAiCacheStore, useAiSettingsStore, type AiTextRecord, type ChatTurn } from '@/store/ai';
+import { useProfilesStore } from '@/store/profiles';
 
 import { AiError, listModels, streamChat, testConnection, type AiConfig, type ChatMessage } from './client';
 import { buildChatSystem, buildLotMessages, buildReadingMessages, PROMPT_VERSION, SUGGESTED_QUESTIONS } from './prompts';
@@ -62,8 +63,13 @@ export function localizeProvider(p: AiProvider, locale: AppLocale): AiProvider {
  * 在翻译之后过滤：翻译按下标对应 setup / baseURLPresets。
  */
 function forCurrentPlatform(p: AiProvider): AiProvider | null {
-  if (Platform.OS !== 'web') return p;
+  if (Platform.OS !== 'web') {
+    return p.setupNativeSkip ? { ...p, setup: p.setup?.filter((_, i) => !p.setupNativeSkip?.includes(i)) } : p;
+  }
   if (p.webUnsupported) return null;
+  // 说明里的 {origin} 换成本站网址（Ollama 的 OLLAMA_ORIGINS 只放行这个网站）
+  const origin = globalThis.location?.origin ?? '';
+  if (p.setup?.some((x) => x.includes('{origin}'))) p = { ...p, setup: p.setup.map((x) => x.replaceAll('{origin}', origin)) };
   if (!p.setupWebSkip && !p.baseURLPresets?.some((x) => x.webUnsupported)) return p;
   return {
     ...p,
@@ -170,6 +176,10 @@ export function useAiSettings() {
     setModel: s.setModel,
     setBaseURL: s.setBaseURL,
     keysLoaded: s.keysLoaded,
+    /** 网页版是否在浏览器里记住 Key（原生端恒为加密保存，忽略此项） */
+    webRememberKeys: s.webRememberKeys,
+    setWebRememberKeys: s.setWebRememberKeys,
+    clearAllKeys: s.clearAllKeys,
   };
 }
 
@@ -448,14 +458,44 @@ function langSuffix(locale: AppLocale): string {
   return locale === 'zh-Hans' ? '' : `:${locale}`;
 }
 
-/** 某档案的 AI 详批。结果按「档案 + 生辰输入 + 提示词版本 + 语言」缓存 */
+/**
+ * 生成结束时档案是否还在、出生信息是否没变：
+ * 生成过程中档案被删除 / 清空 / 修改时，不再把结果写回缓存（否则清空后又冒出来）
+ */
+function isProfileCurrent(profileId: string, inputHash: string, hash: (input: BirthInput) => string = hashInput): boolean {
+  const p = useProfilesStore.getState().profiles.find((x) => x.id === profileId);
+  return !!p && hash(p.input) === inputHash;
+}
+
+/** 只看出生信息（不含名字）：问命对话只在出生信息变化时作废，和 store/profiles.ts 一致 */
+const hashBirth = (input: BirthInput) => hashInput({ ...input, name: undefined });
+
+/**
+ * 某档案的 AI 详批。结果按「档案 + 生辰输入 + 提示词版本 + 年份 + 语言」缓存：
+ * 详批里有「当前大运」「近年流年」，跨年后要重新生成。
+ * 1.5.1 之前的缓存键没有年份：同一年里生成的仍然有效。
+ */
 export function useAiReading(profileId: string | undefined): AiTextResult {
   const profile = useProfile(profileId);
   const chart = useChart(profileId);
   const { locale } = useLocale();
-  const key = profile ? `${profile.id}:${hashInput(profile.input)}:v${PROMPT_VERSION}${langSuffix(locale)}` : undefined;
-  const cached = useAiCacheStore((s) => (key ? s.readings[key] : undefined));
-  const save = useAiCacheStore((s) => s.saveReading);
+  const year = new Date().getFullYear();
+  const hash = profile ? hashInput(profile.input) : '';
+  const base = profile ? `${profile.id}:${hash}:v${PROMPT_VERSION}` : undefined;
+  const key = base ? `${base}:y${year}${langSuffix(locale)}` : undefined;
+  const legacyKey = base ? `${base}${langSuffix(locale)}` : undefined;
+  const cached = useAiCacheStore((s) => {
+    if (!key || !legacyKey) return undefined;
+    const legacy = s.readings[legacyKey];
+    return s.readings[key] ?? (legacy && new Date(legacy.createdAt).getFullYear() === year ? legacy : undefined);
+  });
+  const saveReading = useAiCacheStore((s) => s.saveReading);
+  const save = useCallback(
+    (k: string, rec: AiTextRecord) => {
+      if (profileId && isProfileCurrent(profileId, hash)) saveReading(k, rec);
+    },
+    [profileId, hash, saveReading],
+  );
   const build = useMemo(
     () => (chart?.status === 'ok' ? () => buildReadingMessages(chart.chart, new Date(), locale) : undefined),
     [chart, locale],
@@ -476,9 +516,16 @@ export function useAiLotReading(profileId: string | undefined, date?: Date): AiT
     [chart, day],
   );
   const { locale } = useLocale();
-  const key = profile && lot ? `${profile.id}:${lot.date}:${hashInput(profile.input)}:v${PROMPT_VERSION}${langSuffix(locale)}` : undefined;
+  const hash = profile ? hashInput(profile.input) : '';
+  const key = profile && lot ? `${profile.id}:${lot.date}:${hash}:v${PROMPT_VERSION}${langSuffix(locale)}` : undefined;
   const cached = useAiCacheStore((s) => (key ? s.lots[key] : undefined));
-  const save = useAiCacheStore((s) => s.saveLot);
+  const saveLot = useAiCacheStore((s) => s.saveLot);
+  const save = useCallback(
+    (k: string, rec: AiTextRecord) => {
+      if (profileId && isProfileCurrent(profileId, hash)) saveLot(k, rec);
+    },
+    [profileId, hash, saveLot],
+  );
   const build = useMemo(
     () => (chart?.status === 'ok' && lot ? () => buildLotMessages(chart.chart, lot, new Date(), locale) : undefined),
     [chart, lot, locale],
@@ -534,9 +581,13 @@ export function useAiChat(profileId: string | undefined): AiChat {
         .slice(-CHAT_HISTORY_LIMIT)
         .map((x) => ({ role: x.role, content: x.content }) as ChatMessage);
       const config = status.config;
-      runTask(key, config, [buildChatSystem(chart.chart, new Date(), locale), ...history], (answer) =>
-        appendChat(profileId, { id: newId(), role: 'assistant', content: answer, createdAt: Date.now() }),
-      );
+      const current = useProfilesStore.getState().profiles.find((x) => x.id === profileId);
+      const hash = current ? hashBirth(current.input) : '';
+      runTask(key, config, [buildChatSystem(chart.chart, new Date(), locale), ...history], (answer) => {
+        // 生成过程中档案被删除或改了出生信息（对话已清空），不再把旧命盘的回答写回去
+        if (!isProfileCurrent(profileId, hash, hashBirth)) return;
+        appendChat(profileId, { id: newId(), role: 'assistant', content: answer, createdAt: Date.now() });
+      });
     },
     [profileId, key, chart, status.configured, status.config, turns, appendChat, locale],
   );

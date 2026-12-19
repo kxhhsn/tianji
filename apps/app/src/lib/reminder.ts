@@ -104,15 +104,18 @@ export async function syncDailyReminders(): Promise<void> {
         const f = withContentLang(lang, () => computeDaily(chart.chart, fire));
         const date = `${fire.getFullYear()}-${pad(fire.getMonth() + 1)}-${pad(fire.getDate())}`;
         const yi = f.almanac.yi.filter((x) => x !== '馀事勿取' && x !== 'Nothing else').slice(0, 3);
+        // 本地通知最多提前排 30 天：最后一条提醒用户打开 App 续上，免得悄悄停掉
+        const renew = i === DAYS_AHEAD - 1 ? ` ${t('reminder.renewHint')}` : '';
         await Notifications.scheduleNotificationAsync({
           content: {
             title: t('reminder.title', { who: who ? `${who} · ` : '', level: chinese ? tc(f.level, locale) : (termLabel(locale, f.level) ?? f.level), score: f.score }),
             // 运势正文来自核心库：中文、英文界面直接用；法西俄阿的内容是英文，通知里给一句本语言的通用提示
-            body: chinese
+            body:
+              (chinese
               ? tc(`${f.summary}${yi.length ? ` 宜：${yi.join('、')}` : ''}`, locale)
               : locale === 'en'
                 ? `${f.summary}${yi.length ? ` Good for: ${yi.join(', ').toLowerCase()}.` : ''}`
-                : t('reminder.bodyGeneric'),
+                : t('reminder.bodyGeneric')) + renew,
             data: { url: `/daily?profileId=${profile.id}&date=${date}` },
           },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: fire, channelId: CHANNEL_ID },

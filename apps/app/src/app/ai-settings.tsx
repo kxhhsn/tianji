@@ -38,9 +38,11 @@ import * as WebBrowser from 'expo-web-browser';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   TextInput,
   View,
 } from 'react-native';
@@ -123,6 +125,8 @@ export default function AiSettingsScreen() {
             onSaveModel={(model) => ai.setModel(selectedProvider.id, model)}
             onSaveBaseURL={(url) => ai.setBaseURL(selectedProvider.id, url)}
             onSetActive={() => ai.setActiveProvider(selectedProvider.id)}
+            webRememberKeys={ai.webRememberKeys}
+            onSetWebRememberKeys={(v) => void ai.setWebRememberKeys(v)}
           />
         ) : (
           <>
@@ -203,6 +207,8 @@ function ProviderDetailView({
   onSaveModel,
   onSaveBaseURL,
   onSetActive,
+  webRememberKeys,
+  onSetWebRememberKeys,
 }: {
   provider: AiProvider;
   initialConfig: AiConfig;
@@ -212,6 +218,8 @@ function ProviderDetailView({
   onSaveModel: (model: string) => void;
   onSaveBaseURL: (url: string) => void;
   onSetActive: () => void;
+  webRememberKeys: boolean;
+  onSetWebRememberKeys: (remember: boolean) => void;
 }) {
   const { colors, type, wuXing } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -219,7 +227,22 @@ function ProviderDetailView({
   const [apiKey, setApiKey] = useState(initialConfig.apiKey);
   const [showKey, setShowKey] = useState(false);
   const [model, setModel] = useState(initialConfig.model);
-  const [baseURL, setBaseURL] = useState(initialConfig.baseURL || provider.baseURL);
+  const [baseURL, setBaseURLState] = useState(initialConfig.baseURL || provider.baseURL);
+  // 接口地址换了域名：已保存的 Key 不能跟着发到新地址，先清空，让用户确认后重新填写
+  const [keyCleared, setKeyCleared] = useState(false);
+  const savedOrigin = originOf(initialConfig.baseURL || provider.baseURL);
+  const setBaseURL = (val: string) => {
+    setBaseURLState(val);
+    if (!initialConfig.apiKey) return;
+    const sameOrigin = originOf(val.trim() || provider.baseURL) === savedOrigin;
+    if (!sameOrigin && apiKey === initialConfig.apiKey) {
+      setApiKey('');
+      setKeyCleared(true);
+    } else if (sameOrigin && keyCleared && !apiKey) {
+      setApiKey(initialConfig.apiKey);
+      setKeyCleared(false);
+    }
+  };
   const [showAdvanced, setShowAdvanced] = useState(Boolean(provider.editableBaseURL));
   const [showSetup, setShowSetup] = useState(false);
   const [activePresetIdx, setActivePresetIdx] = useState<number | null>(() => {
@@ -478,6 +501,24 @@ function ProviderDetailView({
           )}
         </Pressable>
       </View>
+      {keyCleared && !apiKey ? (
+        <Text style={[styles.smallMuted, { color: colors.warning }]}>{t('aiSettings.keyClearedOnUrlChange')}</Text>
+      ) : null}
+      {Platform.OS === 'web' ? (
+        <View style={styles.rememberRow}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.rememberTitle}>{t('aiSettings.rememberKeyTitle')}</Text>
+            <Text style={styles.smallMuted}>
+              {webRememberKeys ? t('aiSettings.rememberKeySubOn') : t('aiSettings.rememberKeySubOff')}
+            </Text>
+          </View>
+          <Switch
+            value={webRememberKeys}
+            onValueChange={onSetWebRememberKeys}
+            trackColor={{ true: colors.tint, false: colors.fill }}
+          />
+        </View>
+      ) : null}
       {matchedKeyRoute ? (
         <Text style={[styles.smallMuted, { color: colors.tint }]}>
           {t('aiSettings.keyRouteMatched', {
@@ -1086,6 +1127,16 @@ const makeStyles = ({ colors, radius, space }: AppTheme) =>
       fontSize: 12,
       color: colors.secondaryLabel,
     },
+    rememberRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingTop: 4,
+    },
+    rememberTitle: {
+      fontSize: 14,
+      color: colors.label,
+    },
     modelInputRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1253,3 +1304,8 @@ const makeStyles = ({ colors, radius, space }: AppTheme) =>
       textAlign: 'center',
     },
   });
+
+/** 地址的协议 + 主机 + 端口，用来判断接口是否换了服务器 */
+function originOf(url: string): string {
+  return url.trim().match(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i)?.[0].toLowerCase() ?? url.trim().toLowerCase();
+}

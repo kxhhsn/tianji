@@ -1,3 +1,4 @@
+import { useDismissKeyboardOnOpen } from '@/hooks/use-dismiss-keyboard';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
@@ -28,6 +29,7 @@ export function ConfirmDialog({
   const t = useT();
   const resolvedConfirm = confirmText ?? t('common.confirm');
   const resolvedCancel = cancelText ?? t('common.cancel');
+  useDismissKeyboardOnOpen(visible);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>

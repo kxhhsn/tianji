@@ -1,6 +1,6 @@
 {
   "name": "@mim/bazi-core",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "八字排盘与规则断语核心库（纯 TypeScript，无 UI 依赖）",
   "main": "src/index.ts",

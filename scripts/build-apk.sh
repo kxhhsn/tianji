@@ -4,6 +4,8 @@
 #   产物：dist/tianji-<版本号>.apk
 # 依赖：JDK 17（默认 ~/.local/jdk-17）、Android SDK（默认 ~/Android/Sdk）
 # 签名：读取 ~/.mim/keystore.properties（可用 MIM_KEYSTORE_PROPS 指定），没有则用调试签名
+# 发布用的包请在 GitHub Actions 构建（Android APK 工作流）再用 scripts/sign-apk.sh 签名：
+# 本机构建的原生库里会带上本机的用户名和目录
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export JAVA_HOME="${JAVA_HOME:-$HOME/.local/jdk-17}"
@@ -21,6 +23,14 @@ if grep -q '^reactNativeArchitectures=' android/gradle.properties; then
 else
   # 生成的 gradle.properties 末尾可能没有换行，先补一个，避免拼到上一行
   printf '\nreactNativeArchitectures=arm64-v8a,armeabi-v7a\n' >> android/gradle.properties
+fi
+
+# 开发服务器地址写死成 localhost：默认会把构建电脑的局域网 IP 写进 APK（正式包用不到）
+if grep -q '^reactNativeDevServerIp=' android/gradle.properties; then
+  sed -i 's/^reactNativeDevServerIp=.*/reactNativeDevServerIp=localhost/' android/gradle.properties
+else
+  # 生成的 gradle.properties 末尾可能没有换行，先补一个
+  printf '\nreactNativeDevServerIp=localhost\n' >> android/gradle.properties
 fi
 
 if [ -f "$PROPS" ]; then

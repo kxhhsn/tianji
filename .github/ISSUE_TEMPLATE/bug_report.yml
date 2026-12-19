@@ -19,11 +19,11 @@ body:
     id: what
     attributes:
       label: 发生了什么 / What happened
-      description: 操作步骤、看到的结果、期望的结果。排盘问题请写出生日期、时间、地点（可以用虚构的例子复现），以及你认为正确的结果和依据。
+      description: 操作步骤、看到的结果、期望的结果。排盘问题请用虚构的出生日期、时间和城市复现（Issue 是公开的，不要填自己或家人的真实生辰），并写出你认为正确的结果和依据。
     validations:
       required: true
   - type: textarea
     id: extra
     attributes:
       label: 截图或报错 / Screenshots or errors
-      description: 请不要贴出 AI 平台的 API Key。
+      description: 截图前请遮住名字和真实出生信息；不要贴出 AI 平台的 API Key、备份码。

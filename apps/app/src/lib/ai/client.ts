@@ -60,7 +60,31 @@ function resolveProvider(config: AiConfig): { provider: AiProvider; baseURL: str
   if (!baseURL) throw new AiError(t('ai.err.baseURLRequired'), 'config');
   if (!/^https?:\/\//i.test(baseURL)) throw new AiError(t('ai.err.baseURLScheme'), 'config');
   if (!config.apiKey.trim() && !provider.keyOptional) throw new AiError(t('ai.err.keyRequired'), 'config');
+  // http 不加密：只允许发往本机 / 局域网（如自己电脑上的 Ollama），带 Key 发往公网一律拒绝
+  if (config.apiKey.trim() && /^http:\/\//i.test(baseURL) && !isLocalNetworkURL(baseURL)) {
+    throw new AiError(t('ai.err.insecureHttp'), 'config');
+  }
   return { provider, baseURL };
+}
+
+/** 本机、局域网、单段主机名、.local 等地址（不经过公网） */
+export function isLocalNetworkURL(url: string): boolean {
+  const host = url.match(/^[a-z]+:\/\/(\[[^\]]+\]|[^/:?#]+)/i)?.[1]?.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return false;
+  if (host === 'localhost' || host.endsWith('.localhost') || host === '::1') return true;
+  if (/\.(local|lan|home\.arpa|internal)$/.test(host) || (!host.includes('.') && !host.includes(':'))) return true;
+  if (/^(fc|fd)[0-9a-f]{2}:/.test(host) || host.startsWith('fe80:')) return true;
+  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254) ||
+    (a === 100 && b >= 64 && b <= 127)
+  );
 }
 
 /** 有 Key 才带 Authorization（本地 Ollama 不需要） */

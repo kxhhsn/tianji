@@ -225,7 +225,7 @@ export function computeChart(input: BirthInput, options: ComputeOptions = {}): B
   const strength = computeStrength(raw);
   const favorable = computeFavorable(raw, strength, wuXing);
   const now = options.now ?? new Date();
-  const yun = computeYun(ecB, dayGan, { yearZhi: raw[0].zhi, dayZhi: raw[2].zhi }, input.gender, sect, favorable, now.getFullYear());
+  const yun = computeYun(ecB, dayGan, { yearZhi: raw[0].zhi, dayZhi: raw[2].zhi }, input.gender, favorable, now.getFullYear());
   if (timeUnknown) yun.startDesc += L('（时辰不详，按当天中午估算）', ' (birth hour unknown; estimated from noon)');
 
   const profile = L(DAY_MASTER_PROFILE, DAY_MASTER_PROFILE_EN)[dayGan];
@@ -281,8 +281,14 @@ function timeUnknownCorrection(r: ResolvedBirthTime): BaziChart['timeCorrection'
     // 时辰不详时谈不上是否夏令时，显示标准时区
     zone: { ...info.zone, offset: info.zone.std, dst: false },
     zoneText: info.zone.lmt ? info.zoneText : formatUtcOffset(info.zone.std),
-    notes: info.notes.filter((_, i) => !['dst', 'beijing', 'gap', 'ambiguous'].includes(info.noteKinds?.[i] ?? '')),
+    ...keepNotes(info, (kind) => !['dst', 'beijing', 'gap', 'ambiguous'].includes(kind)),
   };
+}
+
+/** 按种类筛选说明，notes 与 noteKinds 保持一一对应 */
+function keepNotes(info: ResolvedBirthTime['info'], keep: (kind: string) => boolean): { notes: string[]; noteKinds: string[] } {
+  const idx = info.notes.map((_, i) => i).filter((i) => keep(info.noteKinds?.[i] ?? ''));
+  return { notes: idx.map((i) => info.notes[i]), noteKinds: idx.map((i) => info.noteKinds?.[i] ?? '') };
 }
 
 // ───────────────────────── 排盘提醒 ─────────────────────────

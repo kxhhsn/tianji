@@ -86,7 +86,7 @@ export function equationOfTime(t: WallTime): number {
 export type TimeSystem =
   | { kind: 'china' }
   | { kind: 'zone'; zone: string }
-  | { kind: 'fixed'; offset: number; dst: boolean };
+  | { kind: 'fixed'; offset: number; dst: boolean; estimated?: boolean };
 
 const LEGACY_ZONES: [string, string][] = [
   ['台湾', 'Asia/Taipei'],
@@ -98,7 +98,9 @@ export function timeSystemOf(location?: BirthLocation): TimeSystem {
   if (!location) return { kind: 'china' };
   if (typeof location.utcOffset === 'number') return { kind: 'fixed', offset: location.utcOffset, dst: !!location.dst };
   const zone = location.timeZone ?? LEGACY_ZONES.find(([p]) => location.name.startsWith(p))?.[1];
-  if (!zone || zone === 'Asia/Shanghai' || zone === 'Asia/Urumqi' || !hasTimeZone(zone)) return { kind: 'china' };
+  if (!zone || zone === 'Asia/Shanghai' || zone === 'Asia/Urumqi') return { kind: 'china' };
+  // 时区数据里没有这个时区（理论上不会出现）：不要当成北京时间，按经度估算标准时区
+  if (!hasTimeZone(zone)) return { kind: 'fixed', offset: Math.round(location.longitude / 15) * 60, dst: false, estimated: true };
   return { kind: 'zone', zone };
 }
 
@@ -206,6 +208,12 @@ export function resolveBirthTime(clock: WallTime, opts: CorrectionOptions): Reso
         `Daylight saving time (${formatUtcOffset(instant.offset)}) was in effect at birth; converted using standard time ${formatUtcOffset(instant.std)}`,
       );
   }
+  if (system.kind === 'fixed' && system.estimated)
+    note(
+      'zoneEstimated',
+      `未能识别出生地时区，按经度估算为 ${formatUtcOffset(system.offset)}（未考虑夏令时），如有出入请改用自定义地点`,
+      `The birthplace time zone was not recognized; estimated as ${formatUtcOffset(system.offset)} from the longitude (without daylight saving time). Use a custom place if this is wrong`,
+    );
   if (instant.lmt)
     note('lmt', '出生年代当地尚未采用标准时区，钟表时间按出生地的地方时理解', 'Standard time zones had not yet been adopted there; the clock time is read as local mean time at the birthplace');
   if (instant.gap)

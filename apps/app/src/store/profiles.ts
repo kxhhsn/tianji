@@ -39,6 +39,13 @@ interface ProfilesState {
   updateSettings: (patch: Partial<Settings>) => void;
   /** 清空全部档案（设置页用） */
   clearAll: () => void;
+  /** 用合并好的档案列表整体替换（备份恢复用，见 lib/backup.ts） */
+  replaceProfiles: (profiles: Profile[], selfId: string | null) => void;
+}
+
+/** 出生信息（不含名字）：只改名字不影响命盘，不用清掉问命对话 */
+function birthKey(input: BirthInput): string {
+  return JSON.stringify({ ...input, name: undefined });
 }
 
 function newId(): string {
@@ -60,10 +67,14 @@ export const useProfilesStore = create<ProfilesState>()(
         }));
         return id;
       },
-      updateProfile: (id, input) =>
+      updateProfile: (id, input) => {
+        // 出生信息变了，旧的问命对话是按旧命盘聊的，清掉（详批缓存按出生信息区分，不用清）
+        const old = get().profiles.find((p) => p.id === id);
+        if (old && birthKey(old.input) !== birthKey(input)) useAiCacheStore.getState().clearChat(id);
         set((s) => ({
           profiles: s.profiles.map((p) => (p.id === id ? { ...p, input, updatedAt: Date.now() } : p)),
-        })),
+        }));
+      },
       removeProfile: (id) =>
         set((s) => {
           useAiCacheStore.getState().purgeProfile(id);
@@ -75,6 +86,14 @@ export const useProfilesStore = create<ProfilesState>()(
       clearAll: () => {
         useAiCacheStore.getState().clearAll();
         set({ profiles: [], selfId: null });
+      },
+      replaceProfiles: (profiles, selfId) => {
+        const before = new Map(get().profiles.map((p) => [p.id, birthKey(p.input)]));
+        for (const p of profiles) {
+          const old = before.get(p.id);
+          if (old !== undefined && old !== birthKey(p.input)) useAiCacheStore.getState().clearChat(p.id);
+        }
+        set({ profiles, selfId });
       },
     }),
     {

@@ -1,3 +1,5 @@
+import { Solar } from 'lunar-typescript';
+
 import { computeLifeChart } from './lifeChart';
 import { computePersona } from './persona';
 import type { BaziChart } from './types';
@@ -5,6 +7,7 @@ import type { BaziChart } from './types';
 /**
  * 把命盘整理成给大模型阅读的结构化中文摘要。
  * 原则：只给事实（排盘结果与规则分析），解读交给模型；控制在约 1500 字以内。
+ * 隐私：这段文字会发给第三方 AI 平台，不放名字和出生地名（解读用不到），只给排盘结果和时区。
  */
 export function describeChartForAI(chart: BaziChart, now: Date = new Date()): string {
   const i = chart.input;
@@ -13,10 +16,11 @@ export function describeChartForAI(chart: BaziChart, now: Date = new Date()): st
   const thisYear = now.getFullYear();
 
   lines.push('【基本信息】');
-  lines.push(`称呼：${i.name?.trim() || '命主'}；性别：${i.gender === 'male' ? '男（乾造）' : '女（坤造）'}`);
+  lines.push(`性别：${i.gender === 'male' ? '男（乾造）' : '女（坤造）'}`);
   lines.push(`出生（排盘用时间）：公历 ${chart.solarText}；农历 ${chart.lunarText}；生肖${chart.shengXiao}；${chart.xingZuo}`);
-  if (chart.timeCorrection.notes.length) lines.push(`时间校正：${chart.timeCorrection.notes.join('；')}`);
-  lines.push(`当前时间：${thisYear} 年（虚岁 ${thisYear - chart.yun.daYun[0].startYear + 1}）`);
+  const notes = correctionNotesForAI(chart);
+  if (notes.length) lines.push(`时间校正：${notes.join('；')}`);
+  lines.push(`当前时间：${thisYear} 年（虚岁 ${nominalAge(chart, now)}）`);
 
   if (chart.timeUnknown) {
     lines.push('', '【三柱（六字）——出生时辰不详】');
@@ -35,7 +39,7 @@ export function describeChartForAI(chart: BaziChart, now: Date = new Date()): st
     );
   }
   lines.push(chart.timeUnknown ? `胎元 ${chart.taiYuan}（命宫、身宫需要时辰，无法推算）` : `胎元 ${chart.taiYuan}，命宫 ${chart.mingGong}，身宫 ${chart.shenGong}`);
-  if (chart.input.location && chart.timeCorrection.foreign) lines.push(`出生地：${chart.input.location.name}（${chart.timeCorrection.zoneText}）`);
+  if (chart.input.location && chart.timeCorrection.foreign) lines.push(`出生地时区：${chart.timeCorrection.zoneText}（不在北京时间地区）`);
   if (chart.relations.length) {
     lines.push(`干支关系：${chart.relations.map((r) => `${r.label}(${r.pillars.map((k) => ({ year: '年', month: '月', day: '日', time: '时' })[k]).join('')})`).join('；')}`);
   }
@@ -70,6 +74,20 @@ export function describeChartForAI(chart: BaziChart, now: Date = new Date()): st
   for (const r of chart.readings) lines.push(`${r.title}：${r.summary}`);
 
   return lines.join('\n');
+}
+
+/** 时间校正说明：真太阳时那条带出生地名，换成不含地名的说法 */
+function correctionNotesForAI(chart: BaziChart): string[] {
+  const tc = chart.timeCorrection;
+  return tc.notes.map((n, idx) => (tc.noteKinds?.[idx] === 'solar' ? '已按出生地经度与均时差换算为真太阳时' : n));
+}
+
+/** 虚岁：按农历年（春节）计算，出生那年算 1 岁 */
+function nominalAge(chart: BaziChart, now: Date): number {
+  const [y, m, d] = chart.solarText.slice(0, 10).split('-').map(Number);
+  const born = Solar.fromYmd(y, m, d).getLunar().getYear();
+  const cur = Solar.fromYmd(now.getFullYear(), now.getMonth() + 1, now.getDate()).getLunar().getYear();
+  return cur - born + 1;
 }
 
 function luckCn(l: 'good' | 'neutral' | 'bad') {

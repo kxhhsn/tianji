@@ -10,12 +10,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...config.android,
     // 应用唯一标识，上架后不可更改
     package: 'com.mim.bazi',
-    versionCode: 10,
+    versionCode: 11,
     // 依赖库默认带入但本应用用不到的权限：悬浮窗（RN 调试用）、指纹/生物识别（secure-store 可选功能）
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.USE_BIOMETRIC',
       'android.permission.USE_FINGERPRINT',
+      // expo-media-library 默认带的读取相册权限：本应用只保存海报，不读取用户照片
+      'android.permission.READ_MEDIA_IMAGES',
+      'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
       // expo-notifications 默认带的推送（FCM）与各品牌桌面角标权限：本应用只用本地提醒、不显示角标，全部去掉
       'com.google.android.c2dm.permission.RECEIVE',
       'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
@@ -45,7 +48,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         photosPermission: '允许访问相册，用于保存命格海报',
         savePhotosPermission: '允许保存图片到相册，用于保存命格海报',
         isAccessMediaLocationEnabled: false,
-        granularPermissions: ['photo'],
+        // 只用来保存海报（只写）：安卓 13+ 写入相册不需要读取权限，不申请「读取照片」
+        granularPermissions: [],
       },
     ],
     [

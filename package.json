@@ -1,7 +1,7 @@
 {
   "name": "mim",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "天机 · 观星知命：八字排盘与命理解读（Expo 一套代码出 Android 与网页）",
   "workspaces": [
     "apps/*",

@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClockSymbol,
   ConfirmDialog,
+  CopySymbol,
   GlobeIcon,
   GroupedSection,
   LanguagePickerSheet,
@@ -15,6 +16,7 @@ import {
   PersonIcon,
   PlusSymbol,
   ProfilePickerSheet,
+  RefreshSymbol,
   Sheet,
   ShieldIcon,
   SlidersIcon,
@@ -23,7 +25,8 @@ import {
 } from '@/components/ui';
 import { Fonts } from '@/constants/theme';
 import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
-import { useAiProviders, useAiStatus } from '@/lib/ai';
+import { useAiProviders, useAiSettings, useAiStatus } from '@/lib/ai';
+import { useBackup } from '@/lib/backup';
 import { useChart, useProfiles, useSelfProfile } from '@/lib/bazi';
 import { localeInfo, systemLocale, useFormat, useLocale, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
@@ -32,7 +35,7 @@ import { useProfilesStore } from '@/store/profiles';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -55,6 +58,32 @@ export default function MeScreen() {
   const reminder = useReminderSettings();
 
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const backup = useBackup();
+  const aiSettings = useAiSettings();
+  const [backupCopied, setBackupCopied] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [restoreText, setRestoreText] = useState('');
+  const [restoreMsg, setRestoreMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [clearAiOpen, setClearAiOpen] = useState(false);
+  const [aiCleared, setAiCleared] = useState(false);
+
+  const handleCopyBackup = async () => {
+    await backup.copy();
+    setBackupCopied(true);
+    setTimeout(() => setBackupCopied(false), 2500);
+  };
+
+  const handleRestore = () => {
+    const r = backup.restore(restoreText);
+    if (!r.ok) {
+      setRestoreMsg({ ok: false, text: r.message });
+      return;
+    }
+    const parts = [t('me.backupRestored', { added: r.added, updated: r.updated, unchanged: r.unchanged })];
+    if (r.skipped) parts.push(t('me.backupSkipped', { n: r.skipped }));
+    setRestoreMsg({ ok: true, text: parts.join('\n') });
+    setRestoreText('');
+  };
   const [reminderError, setReminderError] = useState<string | null>(null);
   const [timeSheetOpen, setTimeSheetOpen] = useState(false);
   const [draftHour, setDraftHour] = useState(reminder.hour);
@@ -323,6 +352,36 @@ export default function MeScreen() {
             showSeparator
           />
           <ListRow
+            title={t('me.backupCopyTitle')}
+            subtitle={backupCopied ? t('me.backupCopied', { n: profilesCount }) : t('me.backupCopySub')}
+            icon={<CopySymbol size={15} color="#FFFFFF" />}
+            iconColor="blue"
+            disabled={profilesCount === 0}
+            onPress={() => void handleCopyBackup()}
+            showSeparator
+          />
+          <ListRow
+            title={t('me.backupRestoreTitle')}
+            subtitle={t('me.backupRestoreSub')}
+            icon={<RefreshSymbol size={15} color="#FFFFFF" />}
+            iconColor="teal"
+            chevron
+            onPress={() => {
+              setRestoreMsg(null);
+              setRestoreOpen(true);
+            }}
+            showSeparator
+          />
+          <ListRow
+            title={t('me.clearAiTitle')}
+            subtitle={t('me.clearAiSub')}
+            icon={<TrashSymbol size={16} color="#FFFFFF" />}
+            iconColor="orange"
+            value={aiCleared ? t('me.clearAiDone') : undefined}
+            onPress={() => setClearAiOpen(true)}
+            showSeparator
+          />
+          <ListRow
             title={t('me.clearAllTitle')}
             subtitle={profilesCount > 0 ? t('me.clearAllSubHas') : t('me.clearAllSubEmpty')}
             icon={<TrashSymbol size={16} color="#FFFFFF" />}
@@ -462,6 +521,58 @@ export default function MeScreen() {
           setClearConfirmOpen(false);
         }}
       />
+
+      <ConfirmDialog
+        visible={clearAiOpen}
+        title={t('me.clearAiTitle')}
+        message={t('me.clearAiConfirmMsg')}
+        confirmText={t('me.clearAiConfirmBtn')}
+        destructive
+        onCancel={() => setClearAiOpen(false)}
+        onConfirm={() => {
+          setClearAiOpen(false);
+          void aiSettings.clearAllKeys().then(() => setAiCleared(true));
+        }}
+      />
+
+      {/* 从备份码恢复 */}
+      <Sheet
+        visible={restoreOpen}
+        onClose={() => setRestoreOpen(false)}
+        title={t('me.backupSheetTitle')}
+      >
+        <View style={styles.timeSheetBody}>
+          <Text style={styles.backupDesc}>{t('me.backupSheetDesc')}</Text>
+          <TextInput
+            value={restoreText}
+            onChangeText={(v) => {
+              setRestoreText(v);
+              setRestoreMsg(null);
+            }}
+            placeholder={t('me.backupPlaceholder')}
+            placeholderTextColor={colors.tertiaryLabel}
+            multiline
+            autoCorrect={false}
+            autoCapitalize="none"
+            style={styles.backupInput}
+          />
+          {restoreMsg ? (
+            <View style={[styles.backupMsg, { backgroundColor: restoreMsg.ok ? wuXing['木'].soft : colors.badSoft }]}>
+              <Text style={[styles.backupMsgText, { color: restoreMsg.ok ? wuXing['木'].color : colors.bad }]}>
+                {restoreMsg.text}
+              </Text>
+            </View>
+          ) : null}
+          <Button
+            title={restoreMsg?.ok ? t('common.close') : t('me.backupRestoreBtn')}
+            variant="filled"
+            size="large"
+            disabled={!restoreMsg?.ok && !restoreText.trim()}
+            onPress={() => (restoreMsg?.ok ? setRestoreOpen(false) : handleRestore())}
+            style={{ width: '100%' }}
+          />
+        </View>
+      </Sheet>
     </LargeTitleScreen>
   );
 }
@@ -538,6 +649,30 @@ const makeStyles = ({ colors, radius, space }: AppTheme) =>
     timeSheetBody: {
       padding: 16,
       gap: 12,
+    },
+    backupInput: {
+      minHeight: 120,
+      maxHeight: 220,
+      borderRadius: radius.input,
+      backgroundColor: colors.fill,
+      color: colors.label,
+      fontSize: 14,
+      padding: 12,
+      textAlignVertical: 'top',
+    },
+    backupDesc: {
+      fontSize: 13.5,
+      lineHeight: 19,
+      color: colors.secondaryLabel,
+    },
+    backupMsg: {
+      borderRadius: radius.input,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    },
+    backupMsgText: {
+      fontSize: 14,
+      lineHeight: 20,
     },
     timeSectionLabel: {
       fontSize: 12.5,

@@ -96,11 +96,12 @@ export function computeYun(
   dayGan: TianGan,
   natal: { yearZhi: DiZhi; dayZhi: DiZhi },
   gender: Gender,
-  sect: 1 | 2,
   fav: Favorable,
   currentYear: number,
 ): YunInfo {
-  const yun = ec.getYun(gender === 'male' ? 1 : 0, sect);
+  // getYun 的第二个参数是「起运算法」，与子时规则无关：固定用 2（按出生到交节的分钟数精确折算），
+  // 不能传子时规则（以前传了，导致改子时规则会连带改变所有人的起运时间）
+  const yun = ec.getYun(gender === 'male' ? 1 : 0, 2);
   const startSolar = yun.getStartSolar();
   const parts = [`${yun.getStartYear()} 年`];
   if (yun.getStartMonth()) parts.push(`${yun.getStartMonth()} 个月`);

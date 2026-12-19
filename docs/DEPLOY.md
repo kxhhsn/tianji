@@ -27,7 +27,7 @@ npm run preview:web    # 本地预览正式构建：http://localhost:8080（行�
 |---|---|
 | `_headers` | Cloudflare Pages / Netlify 的响应头（安全头 + 缓存） |
 | `manifest.webmanifest`、`icons/` | 手机浏览器「添加到主屏幕」后像 App 一样打开（iPhone 用户只能用网页版，这个很有用） |
-| `fonts.js` | 异步加载标题字体（Google Fonts，国内访问不到时自动用系统宋体） |
+| `fonts.js`、`fonts/` | 异步加载标题字体 Noto Serif SC（随网站部署，约 6 MB 分片，浏览器只下载用到的字；不访问 Google 等第三方） |
 | `robots.txt` | 允许搜索引擎收录 |
 
 ## 2. 选托管平台
@@ -71,7 +71,7 @@ npm run preview:web    # 本地预览正式构建：http://localhost:8080（行�
 2. 新建存储桶（公共读），把 `apps/app/dist` 里的**全部内容**（含 `_expo`、`assets` 文件夹）上传到桶根目录。
 3. 开启静态网站托管：默认首页 `index.html`；默认 404 页（错误文档）也填 `index.html`，错误文档的 HTTP 状态码选 **200**（单页应用靠它打开 `/chart/xxx` 这类地址）。
 4. 绑定 CDN 加速域名，开启 HTTPS 和 gzip / Brotli 压缩。
-5. 缓存规则：`/_expo/static/` 和 `/assets/` 目录缓存 1 年；`index.html` 不缓存（或 1 分钟），否则发新版后用户要等缓存过期。
+5. 缓存规则：`/_expo/static/`、`/assets/`、`/fonts/` 目录缓存 1 年；`index.html` 不缓存（或 1 分钟），否则发新版后用户要等缓存过期。
 6. 响应头（CDN 控制台「HTTP 头」）照 `apps/app/public/_headers` 填，至少加 `X-Content-Type-Options`、`X-Frame-Options`、`Content-Security-Policy`。
 
 ### 自己的服务器（Nginx / 宝塔）
@@ -124,7 +124,7 @@ ssh user@server 'cd ~/tianji && setsid nohup python3 serve-lan.py web 8080 > ser
 - 内容安全策略（CSP）只允许本站脚本，不允许内联脚本：即使将来某处出现注入，也偷不走存在浏览器里的 API Key。
   `public/index.html` 里不要再加内联 `<script>`（要加就放到单独的 .js 文件里）；三份配置（`_headers`、`vercel.json`、`deploy/nginx.conf`）的 CSP 保持一致。
 - `connect-src` 放开了所有 https/http 地址，因为用户可以填自定义 AI 接口和本机 Ollama。
-- 标题字体从 Google Fonts 加载，会向 Google 发送访客 IP。面向欧盟用户时如介意，可删掉 `public/index.html` 里的 `fonts.js` 引用，标题会用系统宋体。
+- 网页不向任何第三方发请求（字体随网站部署）；只有用户自己使用 AI 时，浏览器才会连接他选的 AI 平台。
 - 命理类网站在国内备案和应用商店审核中可能被认定为「封建迷信」内容而受限；网站名称、简介建议用「传统文化」「黄历」「八字排盘」等表述，页面上已有「仅供娱乐参考」的免责声明。
 
 ## 6. 发布新版本

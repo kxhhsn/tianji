@@ -1,0 +1,38 @@
+name: Android APK
+
+# 发布用的 APK 在这里构建：路径与个人电脑无关（本机构建会把用户名、目录写进原生库）。
+# 这里没有正式签名（签名文件不上传 GitHub），产物用调试签名；下载后在本机运行
+#   bash scripts/sign-apk.sh <下载的 apk>
+# 换上正式签名再发布。
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: ['release/**']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - name: 构建 APK（arm64-v8a + armeabi-v7a）
+        run: npm run build:apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tianji-apk-unsigned
+          path: dist/tianji-*.apk
+          retention-days: 14
+          if-no-files-found: error

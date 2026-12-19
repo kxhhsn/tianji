@@ -45,3 +45,9 @@
   - 新增内容函数时：中英文都要写，并加进 `test/corpus.ts`；英文模式下除术语标识字段（`test/enLeaks.ts` 的 ID_PATHS）外不得出现汉字。
   - 给 AI 的命盘描述始终是中文（`lib/ai/prompts.ts` 里按中文重排），AI 再按界面语言回答。
   - 页面上的地点名用 `usePlaceName()`，择吉事项用 `useLuckyEvents()`，术语解释用 `useExplainTerm()`，不要直接显示 `loc.name`、`LUCKY_EVENTS`。
+- 隐私（1.5.1）：
+  - 给 AI 的命盘描述（`packages/bazi-core/src/aiContext.ts`）不能出现名字和出生地名，只给时区；`test/regression.test.ts` 有检查。
+  - 网页版不加载第三方资源：字体在 `apps/app/public/fonts/`，CSP 不放行外部样式和字体；新增外部资源前先想清楚会不会把访客 IP 发给第三方。
+  - AI 请求带 Key 时不能用 http 发往公网（`lib/ai/client.ts` 的 `isLocalNetworkURL`）；AI 设置里换了接口服务器会清空已保存的 Key。
+  - AI 生成结束写缓存前要确认档案还在、出生信息没变（`isProfileCurrent`），否则清空档案后旧结果会冒出来。
+- 发布 APK：在 GitHub Actions 的「Android APK」工作流构建，下载后用 `scripts/sign-apk.sh` 本机签名；不要用本机构建的包发布（原生库里会带上本机用户名和目录）。
