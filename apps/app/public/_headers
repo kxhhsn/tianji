@@ -1,0 +1,17 @@
+# Cloudflare Pages / Netlify 的响应头（导出时复制到网站根目录）。
+# Vercel 见仓库根目录 vercel.json，Nginx 见 deploy/nginx.conf，三处内容保持一致。说明见 docs/DEPLOY.md。
+#
+# CSP：脚本只许本站文件（不允许内联脚本，保护存在浏览器里的 API Key）；样式允许内联（react-native-web 运行时生成）；
+# AI 请求直接从浏览器发往用户自己选的平台（含自定义地址、本机 Ollama），所以 connect-src 放开 https/http。
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https: http:; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# 带内容哈希的脚本、样式和图片：长期缓存
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

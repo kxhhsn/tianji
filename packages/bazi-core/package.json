@@ -1,0 +1,21 @@
+{
+  "name": "@mim/bazi-core",
+  "version": "1.5.0",
+  "private": true,
+  "description": "八字排盘与规则断语核心库（纯 TypeScript，无 UI 依赖）",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "iztro": "^2.6.5",
+    "lunar-typescript": "^1.8.8"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT"
+}

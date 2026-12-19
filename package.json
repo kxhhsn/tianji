@@ -1,0 +1,24 @@
+{
+  "name": "mim",
+  "private": true,
+  "version": "1.5.0",
+  "description": "天机 · 观星知命：八字排盘与命理解读（Expo 一套代码出 Android 与网页）",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "app": "npm run start -w @mim/app",
+    "web": "npm run web -w @mim/app",
+    "build:web": "npm run build:web -w @mim/app",
+    "preview:web": "node scripts/serve-web.mjs",
+    "test": "npm run test -w @mim/bazi-core",
+    "typecheck": "npm run typecheck -w @mim/bazi-core && npm run typecheck -w @mim/app",
+    "build:apk": "bash scripts/build-apk.sh",
+    "lint": "npm run lint -w @mim/app"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}

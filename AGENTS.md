@@ -1,0 +1,47 @@
+# 开发约定（贡献者与 AI 编程助手必读）
+
+这是一个八字命理应用：Expo 一套代码出 Android / iOS / Web。
+
+- 数据契约：`packages/bazi-core/src/types.ts`
+- 多语言界面规格：`docs/UI_SPEC_I18N.md`；英文内容写法：`docs/EN_CONTENT_GUIDE.md`
+- 城市与时区数据：`docs/DATA.md`；网页部署：`docs/DEPLOY.md`；安卓实测：`docs/ANDROID_TESTING.md`
+- Expo 使用规范：`apps/app/AGENTS.md`（Expo SDK 58，API 以官方文档为准）
+
+## 代码分层
+- 命理引擎 `packages/bazi-core/**`：纯 TypeScript，不依赖 React / Expo，所有计算与解读文字都在这里，必须有单测。
+- 应用逻辑 `apps/app/src/lib/**`、`apps/app/src/store/**`：AI 接入、提醒、多语言、存储等；页面不要绕过它直接调平台接口。
+- 界面 `apps/app/src/app/**`（页面路由）、`components/**`、`constants/**`（主题）、`hooks/**`、`locales/**`（界面词典）、`apps/app/assets/**`。
+- 网页模板与响应头 `apps/app/public/**`；构建与部署：`app.config.ts`、`metro.config.js`、`plugins/**`、`scripts/**`、`vercel.json`、`netlify.toml`、`deploy/**`。
+- 界面需要新数据时在核心库加字段或函数（带测试），不要在页面里自己推算命理。
+
+## 常用命令（仓库根目录）
+- `npm test` — 核心库单测
+- `npm run typecheck` — 核心库 + App 类型检查
+- `npm run web` — 本地启动 Web 版
+- `npm run build:web` — 导出网页版到 `apps/app/dist`（部署见 `docs/DEPLOY.md`）
+- `npm run preview:web` — 本地预览网页版正式构建（与线上行为一致，含安全响应头）
+- `npm run build:apk` — 构建 Android APK（产物在 `dist/`）
+
+## 验收要点（踩过的坑）
+- 「路由返回 200 / 静态导出成功」不代表页面能用：必须在浏览器里实际打开页面，确认控制台没有报错（例如 SDK 在 Metro 下的初始化错误只在客户端运行时出现）。
+- Expo 开发服务器的服务端渲染会缓存旧模块；改了布局类文件看不到变化时，用 `--clear` 重启。
+- 不要在 useEffect 里同步 setState（React Compiler lint 会报错）。
+- React Compiler 已开启：hook 返回的数据必须是不可变快照，不能原地修改对象后返回同一引用，否则界面不刷新（AI 生成「点了没反应」就是这个原因）。
+- 可点击组件的布局样式（flex、宽度、外边距、alignSelf）要加在最外层 Pressable 上；加在内层会导致 Android 上按钮被压扁、文字消失（网页上看不出来）。
+- 键盘避让：安卓是全面屏（edge-to-edge），窗口不会随键盘缩小，React Native 自带的 KeyboardAvoidingView 不可靠。统一用 react-native-keyboard-controller：页面滚动用 PageScrollView（内部已是 KeyboardAwareScrollView），弹层用 InkModal（已内置避让）；底部固定输入栏参照 `src/app/ask/[id].tsx`，用 useReanimatedKeyboardAnimation 的键盘高度在输入栏下方放等高占位块。不要用 KeyboardAvoidingView 的 automaticOffset（安卓 15 模拟器实测不生效，输入栏仍被挡）。键盘相关改动必须在安卓模拟器里实测（见 `docs/ANDROID_TESTING.md`）。
+- 网页版是单页应用（`app.json` 的 `web.output: "single"`），不要改回 `static`：内容全取决于浏览器里的档案、语言和当天日期，预渲染会写死构建当天的内容并引发水合错误。页面模板是 `apps/app/public/index.html`；里面不要加内联 `<script>`（CSP 只允许本站脚本文件，保护浏览器里的 API Key），三份部署配置的 CSP 保持一致。
+- react-native-web 会忽略值为 `undefined` 的样式：想在后一个样式里取消前一个的固定宽度，写 `width: 'auto'`；想换字体写具体的 `Fonts.sans`，不要写 `fontFamily: undefined`（安卓上生效、网页上不生效）。
+- 弹层（`Sheet`、`InkModal`、`ConfirmDialog`）打开时会自动收起键盘（`useDismissKeyboardOnOpen`）；自己写 `Modal` 也要调用它，否则安卓上输入框在弹层打开时仍有焦点，弹层一关键盘又弹出来盖住表单。
+- 平台专用实现用 `xxx.web.ts` 同名文件（Metro 按平台自动选择），例如 `src/lib/reminder.web.ts`：网页端不加载 expo-notifications。新增 `.web.ts` 文件后开发服务器要 `--clear` 重启才会生效。
+- 品牌：App 名「天机」（副标题「观星知命」），图标源文件在 `apps/app/assets/brand/*.svg`（新月托星）。改图标时改 SVG 再导出 PNG，安卓自适应前景要留在中间约 61% 的安全区内。
+- 命盘可能只有三柱（`chart.timeUnknown`，`pillars.length === 3`），任何地方都不要假设 `pillars[3]` 存在；称骨、紫微在时辰不详时返回 null。
+- 出生地一律用 `placeToLocation(place)` / `customLocation(...)` 生成 BirthLocation（带时区），不要手拼；时间换算全在 `solarTime.ts`，不要在别处自己加减时区。
+- 城市与时区数据是生成的（`worldData.ts`、`tzData.ts`），改数据请改 `scripts/data/` 里的种子表再重新生成（见 docs/DATA.md），不要手改生成文件。
+- 多语言（7 种：简、繁、英、法、西、俄、阿）：界面文字一律 `t('键')`（`useT()`），键定义在 `src/locales/zh-Hans.ts`，其他语言文件类型为 `Record<UiKey, string>`，缺键会报错；不要拼接句子，用 `{参数}`。繁體由简体自动转换（`@/lib/i18n/Text` 的 Text 组件会把核心库中文也转繁）。日期用 `useFormat()`，术语译名用 `f.termWith()`。阿拉伯语从右往左：间距用 start/end，方向图标在 `isRTL` 时翻转。
+- 命理内容语言（第七轮）：核心库生成的解读文字有中、英两种（`setContentLang` / `withContentLang`，`src/lang.ts`）。中文界面用中文内容，其他界面语言一律用英文内容，App 自动同步。规则：
+  - 数据里的「术语标识」（天干地支、五行、十神、强弱、吉凶等级、神煞、纳音、格局名、星曜……）永远是中文，逻辑靠它们判断；界面显示一律过 `f.termWith()`（英文名在 `packages/bazi-core/src/en/terms.ts`，统一命名标准）。
+  - 给人看的文字字段（summary、段落、标签、宜忌、提醒……）由核心库按语言生成：模板句子用 `L('中文', 'English')`，大段静态文本放 `src/en/*.ts`（键与中文表一致，`test/en.test.ts` 检查完整、无汉字）。
+  - 改中文文案后跑 `npm test`：`test/zhSnapshot.test.ts` 保证中文输出不被英文改造带歪；有意修改中文时用 `npx vitest run -u` 更新快照。
+  - 新增内容函数时：中英文都要写，并加进 `test/corpus.ts`；英文模式下除术语标识字段（`test/enLeaks.ts` 的 ID_PATHS）外不得出现汉字。
+  - 给 AI 的命盘描述始终是中文（`lib/ai/prompts.ts` 里按中文重排），AI 再按界面语言回答。
+  - 页面上的地点名用 `usePlaceName()`，择吉事项用 `useLuckyEvents()`，术语解释用 `useExplainTerm()`，不要直接显示 `loc.name`、`LUCKY_EVENTS`。

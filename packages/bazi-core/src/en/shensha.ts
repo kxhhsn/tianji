@@ -1,0 +1,20 @@
+/** 神煞说明（shensha.ts 的 SHEN_SHA_DESC）英文版。键与中文表一致。 */
+export const SHEN_SHA_DESC_EN: Record<string, string> = {
+  天乙贵人: "The most auspicious star in a chart; brings frequent help from benefactors and turns misfortune into safety.",
+  太极贵人: "Bright and eager to learn, with a natural interest in philosophy, metaphysics, and religion, and a peaceful later life.",
+  文昌贵人: "Quick-witted and articulate; favors studies, exams, scholarly pursuits, and literary or administrative work.",
+  禄神: "Brings material sufficiency and self-reliance, supporting a steady income earned through one's own ability.",
+  羊刃: "Fierce, decisive, and bold, but calls for caution against impulsiveness and accidents; well suited to competitive fields.",
+  桃花: "Popular and magnetic with strong romantic appeal; calls for healthy boundaries.",
+  驿马: "Indicates an active life on the move; favors business travel, building a career away from home, and relocation.",
+  华盖: "Talent for art, religion, and philosophy; enjoys solitary reflection and can come across as somewhat aloof.",
+  将星: "Brings organizational and leadership ability, often leading to key roles within a team.",
+  红鸾: "Governs romantic and marital joy; brings strong attraction and favors dating and marriage.",
+  天喜: "Governs joyful occasions; reflects a cheerful disposition and warm, harmonious relationships.",
+  孤辰: "Independent and inclined toward solitude; benefits from open communication in relationships.",
+  寡宿: "Suggests an inward sense of loneliness; marriage requires deliberate care and nurturing.",
+  月德贵人: "Kind-hearted and protective, turning danger into safety and reducing major setbacks over life.",
+  天德贵人: "Deep blessings and quiet protection; difficult situations tend to resolve favorably.",
+  魁罡: "Strong-willed, decisive, sharp, and commanding, with a bold personality and dramatic highs and lows.",
+  空亡: "Weakens the pillar's influence and indicates a lighter affinity with the relatives or life areas it represents.",
+};

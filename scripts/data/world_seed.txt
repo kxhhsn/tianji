@@ -1,0 +1,1072 @@
+# 海外城市种子表（中国大陆/港澳台在 cities.ts 里单独维护）
+# 格式：国家代码|中文国名|洲|英文国名
+#       然后若干行 "  英文城市名=中文名"（第一个为首都/首选城市）
+# 英文名后可加 @纬度,经度 作为同名城市的消歧提示；
+# 找不到时用 ~纬度,经度,时区 直接给出坐标（GeoNames cities15000 只收人口 1.5 万以上的城市）
+
+## 亚洲
+JP|日本|亚洲|Japan
+  Tokyo=东京
+  Yokohama=横滨
+  Osaka=大阪
+  Nagoya=名古屋
+  Kyoto=京都
+  Kobe=神户
+  Sapporo=札幌
+  Fukuoka=福冈
+  Kawasaki=川崎
+  Saitama=埼玉
+  Chiba=千叶
+  Sendai=仙台
+  Hiroshima=广岛
+  Kitakyushu=北九州
+  Niigata=新潟
+  Hamamatsu=滨松
+  Shizuoka=静冈
+  Okayama=冈山
+  Kumamoto=熊本
+  Kagoshima=鹿儿岛
+  Nagasaki=长崎
+  Kanazawa=金泽
+  Nara=奈良
+  Matsuyama@33.84,132.77=松山
+  Hakodate=函馆
+  Naha=那霸
+KR|韩国|亚洲|South Korea
+  Seoul=首尔
+  Busan=釜山
+  Incheon=仁川
+  Daegu=大邱
+  Daejeon=大田
+  Gwangju@35.15,126.92=光州
+  Ulsan=蔚山
+  Suwon=水原
+  Seongnam=城南
+  Goyang=高阳
+  Changwon=昌原
+  Cheongju=清州
+  Jeonju=全州
+  Jeju City=济州
+SG|新加坡|亚洲|Singapore
+  Singapore=新加坡
+MY|马来西亚|亚洲|Malaysia
+  Kuala Lumpur=吉隆坡
+  George Town@5.41,100.33=槟城（乔治市）
+  Johor Bahru=新山
+  Ipoh=怡保
+  Malacca=马六甲
+  Petaling Jaya=八打灵再也
+  Shah Alam=莎阿南
+  Klang=巴生
+  Seremban=芙蓉
+  Putrajaya=布城
+  Kuantan=关丹
+  Alor Setar=亚罗士打
+  Kota Bharu=哥打巴鲁
+  Kuching=古晋
+  Sibu=诗巫
+  Miri=美里
+  Kota Kinabalu=亚庇
+  Sandakan=山打根
+TH|泰国|亚洲|Thailand
+  Bangkok=曼谷
+  Chiang Mai=清迈
+  Chiang Rai=清莱
+  Phuket=普吉
+  Pattaya=芭堤雅
+  Hat Yai=合艾
+  Khon Kaen=孔敬
+  Udon Thani=乌隆他尼
+  Nakhon Ratchasima=呵叻
+  Surat Thani=素叻他尼
+VN|越南|亚洲|Vietnam
+  Hanoi=河内
+  Ho Chi Minh City=胡志明市
+  Da Nang=岘港
+  Haiphong=海防
+  Can Tho=芹苴
+  Nha Trang=芽庄
+  Hue=顺化
+  Vung Tau=头顿
+  Bien Hoa=边和
+  Lao Cai=老街
+  Mong Cai=芒街
+PH|菲律宾|亚洲|Philippines
+  Manila=马尼拉
+  Quezon City=奎松城
+  Makati City=马卡蒂
+  Cebu City=宿务
+  Davao=达沃
+  Iloilo=伊洛伊洛
+  Baguio=碧瑶
+  Zamboanga=三宝颜
+ID|印度尼西亚|亚洲|Indonesia
+  Jakarta=雅加达
+  Surabaya=泗水
+  Bandung=万隆
+  Medan=棉兰
+  Semarang=三宝垄
+  Palembang=巨港
+  Yogyakarta=日惹
+  Malang=玛琅
+  Bogor=茂物
+  Tangerang=唐格朗
+  Bekasi=勿加泗
+  Pekanbaru=北干巴鲁
+  Batam=巴淡
+  Pontianak=坤甸
+  Singkawang=山口洋
+  Denpasar=登巴萨（巴厘岛）
+  Makassar=望加锡
+  Manado=万鸦老
+  Balikpapan=巴厘巴板
+  Ambon=安汶
+  Jayapura=查亚普拉
+KH|柬埔寨|亚洲|Cambodia
+  Phnom Penh=金边
+  Siem Reap=暹粒
+  Sihanoukville=西哈努克城
+  Battambang=马德望
+MM|缅甸|亚洲|Myanmar
+  Yangon=仰光
+  Mandalay=曼德勒
+  Nay Pyi Taw=内比都
+  Lashio=腊戌
+  Myitkyina=密支那
+LA|老挝|亚洲|Laos
+  Vientiane=万象
+  Luang Prabang=琅勃拉邦
+  Pakse=巴色
+BN|文莱|亚洲|Brunei
+  Bandar Seri Begawan=斯里巴加湾市
+TL|东帝汶|亚洲|Timor-Leste
+  Dili=帝力
+MN|蒙古|亚洲|Mongolia
+  Ulaanbaatar=乌兰巴托
+  Erdenet=额尔登特
+  Khovd=科布多
+KP|朝鲜|亚洲|North Korea
+  Pyongyang=平壤
+  Hamhung=咸兴
+  Chongjin=清津
+  Kaesong=开城
+IN|印度|亚洲|India
+  New Delhi=新德里
+  Mumbai=孟买
+  Bengaluru=班加罗尔
+  Kolkata=加尔各答
+  Chennai=金奈
+  Hyderabad@17.38,78.47=海得拉巴
+  Pune=浦那
+  Ahmedabad=艾哈迈达巴德
+  Surat=苏拉特
+  Jaipur=斋浦尔
+  Lucknow=勒克瑙
+  Kanpur=坎普尔
+  Nagpur=那格浦尔
+  Patna=巴特那
+  Bhopal=博帕尔
+  Chandigarh=昌迪加尔
+  Agra=阿格拉
+  Varanasi=瓦拉纳西
+  Kochi@9.94,76.26=科钦
+  Thiruvananthapuram=特里凡得琅
+  Guwahati=古瓦哈提
+  Srinagar=斯利那加
+PK|巴基斯坦|亚洲|Pakistan
+  Islamabad=伊斯兰堡
+  Karachi=卡拉奇
+  Lahore=拉合尔
+  Rawalpindi=拉瓦尔品第
+  Faisalabad=费萨拉巴德
+  Peshawar=白沙瓦
+  Multan=木尔坦
+  Quetta=奎达
+  Gwadar=瓜达尔
+BD|孟加拉国|亚洲|Bangladesh
+  Dhaka=达卡
+  Chittagong=吉大港
+  Khulna=库尔纳
+  Sylhet=锡尔赫特
+LK|斯里兰卡|亚洲|Sri Lanka
+  Colombo=科伦坡
+  Sri Jayewardenepura Kotte=科特
+  Kandy=康提
+  Galle=加勒
+NP|尼泊尔|亚洲|Nepal
+  Kathmandu=加德满都
+  Pokhara=博卡拉
+  Patan=帕坦
+BT|不丹|亚洲|Bhutan
+  Thimphu~27.4728,89.6390,Asia/Thimphu=廷布
+MV|马尔代夫|亚洲|Maldives
+  Male=马累
+AF|阿富汗|亚洲|Afghanistan
+  Kabul=喀布尔
+  Kandahar=坎大哈
+  Herat=赫拉特
+  Mazar-e Sharif=马扎里沙里夫
+KZ|哈萨克斯坦|亚洲|Kazakhstan
+  Astana=阿斯塔纳
+  Almaty=阿拉木图
+  Shymkent=奇姆肯特
+  Karagandy=卡拉干达
+  Aktobe=阿克托别
+  Atyrau=阿特劳
+  Aktau=阿克套
+  Oral=乌拉尔斯克
+  Oskemen=厄斯克门
+  Semey=塞米伊
+  Kostanay=科斯塔奈
+  Kyzylorda=克孜勒奥尔达
+UZ|乌兹别克斯坦|亚洲|Uzbekistan
+  Tashkent=塔什干
+  Samarkand=撒马尔罕
+  Bukhara=布哈拉
+  Namangan=纳曼干
+  Andijan=安集延
+KG|吉尔吉斯斯坦|亚洲|Kyrgyzstan
+  Bishkek=比什凯克
+  Osh=奥什
+TJ|塔吉克斯坦|亚洲|Tajikistan
+  Dushanbe=杜尚别
+  Khujand=苦盏
+TM|土库曼斯坦|亚洲|Turkmenistan
+  Ashgabat=阿什哈巴德
+AE|阿联酋|亚洲|United Arab Emirates
+  Abu Dhabi=阿布扎比
+  Dubai=迪拜
+  Sharjah=沙迦
+  Al Ain=艾因
+SA|沙特阿拉伯|亚洲|Saudi Arabia
+  Riyadh=利雅得
+  Jeddah=吉达
+  Mecca=麦加
+  Medina=麦地那
+  Dammam=达曼
+QA|卡塔尔|亚洲|Qatar
+  Doha=多哈
+KW|科威特|亚洲|Kuwait
+  Kuwait City=科威特城
+BH|巴林|亚洲|Bahrain
+  Manama=麦纳麦
+OM|阿曼|亚洲|Oman
+  Muscat=马斯喀特
+  Salalah=塞拉莱
+YE|也门|亚洲|Yemen
+  Sanaa=萨那
+  Aden=亚丁
+IL|以色列|亚洲|Israel
+  Jerusalem=耶路撒冷
+  Tel Aviv=特拉维夫
+  Haifa=海法
+PS|巴勒斯坦|亚洲|Palestine
+  Ramallah=拉姆安拉
+  Gaza=加沙
+  Hebron=希伯伦
+JO|约旦|亚洲|Jordan
+  Amman=安曼
+  Aqaba=亚喀巴
+LB|黎巴嫩|亚洲|Lebanon
+  Beirut=贝鲁特
+SY|叙利亚|亚洲|Syria
+  Damascus=大马士革
+  Aleppo=阿勒颇
+IQ|伊拉克|亚洲|Iraq
+  Baghdad=巴格达
+  Basrah=巴士拉
+  Erbil=埃尔比勒
+  Mosul=摩苏尔
+IR|伊朗|亚洲|Iran
+  Tehran=德黑兰
+  Mashhad=马什哈德
+  Isfahan=伊斯法罕
+  Shiraz=设拉子
+  Tabriz=大不里士
+TR|土耳其|亚洲|Turkey
+  Ankara=安卡拉
+  Istanbul=伊斯坦布尔
+  Izmir=伊兹密尔
+  Antalya=安塔利亚
+  Bursa=布尔萨
+  Adana=阿达纳
+  Konya=科尼亚
+  Gaziantep=加济安泰普
+GE|格鲁吉亚|亚洲|Georgia
+  Tbilisi=第比利斯
+  Batumi=巴统
+AM|亚美尼亚|亚洲|Armenia
+  Yerevan=埃里温
+AZ|阿塞拜疆|亚洲|Azerbaijan
+  Baku=巴库
+
+## 北美洲
+US|美国|北美洲|United States
+  New York City=纽约
+  Los Angeles=洛杉矶
+  San Francisco=旧金山
+  Washington@38.90,-77.04=华盛顿
+  Boston=波士顿
+  Chicago=芝加哥
+  Seattle=西雅图
+  Houston=休斯敦
+  Philadelphia=费城
+  San Jose@37.34,-121.89=圣何塞
+  San Diego=圣迭戈
+  Las Vegas=拉斯维加斯
+  Atlanta=亚特兰大
+  Miami=迈阿密
+  Dallas=达拉斯
+  Austin@30.27,-97.74=奥斯汀
+  Phoenix=凤凰城
+  Denver=丹佛
+  Honolulu=檀香山
+  Anchorage=安克雷奇
+  Baltimore=巴尔的摩
+  Pittsburgh=匹兹堡
+  Detroit=底特律
+  Cleveland@41.50,-81.69=克利夫兰
+  Columbus@39.96,-83.00=哥伦布
+  Cincinnati=辛辛那提
+  Indianapolis=印第安纳波利斯
+  Louisville@38.25,-85.76=路易斯维尔
+  Orlando=奥兰多
+  Tampa=坦帕
+  Jacksonville@30.33,-81.66=杰克逊维尔
+  Charlotte@35.23,-80.84=夏洛特
+  Raleigh=罗利
+  Richmond@37.55,-77.46=里士满
+  Charleston@32.78,-79.93=查尔斯顿
+  Nashville=纳什维尔
+  Memphis=孟菲斯
+  New Orleans=新奥尔良
+  Buffalo@42.89,-78.88=布法罗
+  Rochester@43.16,-77.61=罗切斯特
+  Albany@42.65,-73.76=奥尔巴尼
+  Hartford@41.76,-72.69=哈特福德
+  New Haven=纽黑文
+  Providence=普罗维登斯
+  Newark@40.74,-74.17=纽瓦克
+  Jersey City=泽西城
+  Ann Arbor=安娜堡
+  Minneapolis=明尼阿波利斯
+  Saint Louis=圣路易斯
+  Kansas City@39.10,-94.58=堪萨斯城
+  Milwaukee=密尔沃基
+  Madison@43.07,-89.40=麦迪逊
+  Champaign=香槟
+  Omaha=奥马哈
+  Des Moines=得梅因
+  Oklahoma City=俄克拉何马城
+  San Antonio=圣安东尼奥
+  El Paso=埃尔帕索
+  Albuquerque=阿尔伯克基
+  Tucson=图森
+  Salt Lake City=盐湖城
+  Boise=博伊西
+  Portland@45.52,-122.68=波特兰
+  Sacramento=萨克拉门托
+  Oakland@37.80,-122.27=奥克兰（加州）
+  Berkeley@37.87,-122.27=伯克利
+  Fremont@37.55,-121.99=弗里蒙特
+  Sunnyvale=森尼韦尔
+  Santa Clara@37.35,-121.96=圣克拉拉
+  Cupertino=库比蒂诺
+  Palo Alto=帕洛阿尔托
+  Irvine@33.67,-117.82=尔湾
+  Pasadena@34.15,-118.14=帕萨迪纳
+  Arcadia@34.14,-118.04=阿卡迪亚
+  Alhambra@34.10,-118.13=阿罕布拉
+  Monterey Park=蒙特利公园
+CA|加拿大|北美洲|Canada
+  Toronto=多伦多
+  Vancouver@49.25,-123.12=温哥华
+  Montreal=蒙特利尔
+  Ottawa=渥太华
+  Calgary=卡尔加里
+  Edmonton=埃德蒙顿
+  Winnipeg=温尼伯
+  Quebec=魁北克城
+  Halifax=哈利法克斯
+  Victoria@48.43,-123.37=维多利亚
+  Regina=里贾纳
+  Saskatoon=萨斯卡通
+  St. John's@47.56,-52.71=圣约翰斯
+  Markham=万锦
+  Richmond Hill=列治文山
+  Mississauga=密西沙加
+  Richmond@49.17,-123.14=列治文
+  Burnaby=本拿比
+  Surrey@49.10,-122.83=素里
+  Waterloo@43.47,-80.52=滑铁卢
+  Hamilton@43.25,-79.85=汉密尔顿
+  London@42.98,-81.25=伦敦（安大略）
+  Kingston@44.23,-76.49=金斯顿
+  Fredericton=弗雷德里克顿
+  Charlottetown=夏洛特敦
+  Whitehorse=白马市
+  Yellowknife=耶洛奈夫
+MX|墨西哥|北美洲|Mexico
+  Mexico City=墨西哥城
+  Guadalajara=瓜达拉哈拉
+  Monterrey=蒙特雷
+  Puebla=普埃布拉
+  Tijuana=蒂华纳
+  Mexicali=墨西卡利
+  Cancun=坎昆
+  Merida@20.97,-89.62=梅里达
+  Chihuahua=奇瓦瓦
+  Ciudad Juarez=华雷斯城
+  Hermosillo=埃莫西约
+  Mazatlan=马萨特兰
+  La Paz@24.14,-110.31=拉巴斯（南下加州）
+  Oaxaca=瓦哈卡
+  Acapulco=阿卡普尔科
+GT|危地马拉|北美洲|Guatemala
+  Guatemala City=危地马拉城
+BZ|伯利兹|北美洲|Belize
+  Belmopan~17.2510,-88.7590,America/Belize=贝尔莫潘
+  Belize City=伯利兹城
+SV|萨尔瓦多|北美洲|El Salvador
+  San Salvador=圣萨尔瓦多
+HN|洪都拉斯|北美洲|Honduras
+  Tegucigalpa=特古西加尔巴
+  San Pedro Sula=圣佩德罗苏拉
+NI|尼加拉瓜|北美洲|Nicaragua
+  Managua=马那瓜
+CR|哥斯达黎加|北美洲|Costa Rica
+  San Jose@9.93,-84.08=圣何塞
+PA|巴拿马|北美洲|Panama
+  Panama City=巴拿马城
+  Colon@9.36,-79.90=科隆
+CU|古巴|北美洲|Cuba
+  Havana=哈瓦那
+  Santiago de Cuba=圣地亚哥
+JM|牙买加|北美洲|Jamaica
+  Kingston@17.99,-76.79=金斯敦
+HT|海地|北美洲|Haiti
+  Port-au-Prince=太子港
+DO|多米尼加|北美洲|Dominican Republic
+  Santo Domingo=圣多明各
+  Santiago de los Caballeros=圣地亚哥
+PR|波多黎各|北美洲|Puerto Rico
+  San Juan@18.47,-66.11=圣胡安
+BS|巴哈马|北美洲|Bahamas
+  Nassau=拿骚
+BB|巴巴多斯|北美洲|Barbados
+  Bridgetown=布里奇敦
+TT|特立尼达和多巴哥|北美洲|Trinidad and Tobago
+  Port of Spain=西班牙港
+  Chaguanas=查瓜纳斯
+  San Fernando@10.28,-61.46=圣费尔南多
+LC|圣卢西亚|北美洲|Saint Lucia
+  Castries=卡斯特里
+GD|格林纳达|北美洲|Grenada
+  St. George's~12.0561,-61.7488,America/Grenada=圣乔治
+VC|圣文森特和格林纳丁斯|北美洲|Saint Vincent and the Grenadines
+  Kingstown~13.1600,-61.2248,America/St_Vincent=金斯敦
+DM|多米尼克|北美洲|Dominica
+  Roseau~15.3017,-61.3881,America/Dominica=罗索
+AG|安提瓜和巴布达|北美洲|Antigua and Barbuda
+  St. John's@17.12,-61.85=圣约翰
+KN|圣基茨和尼维斯|北美洲|Saint Kitts and Nevis
+  Basseterre~17.2948,-62.7261,America/St_Kitts=巴斯特尔
+CW|库拉索|北美洲|Curacao
+  Willemstad=威廉斯塔德
+AW|阿鲁巴|北美洲|Aruba
+  Oranjestad=奥拉涅斯塔德
+SX|荷属圣马丁|北美洲|Sint Maarten
+  Philipsburg~18.0260,-63.0458,America/Lower_Princes=菲利普斯堡
+MF|法属圣马丁|北美洲|Saint Martin
+  Marigot~18.0679,-63.0822,America/Marigot=马里戈特
+BL|圣巴泰勒米|北美洲|Saint Barthelemy
+  Gustavia~17.8962,-62.8498,America/St_Barthelemy=古斯塔维亚
+GP|瓜德罗普|北美洲|Guadeloupe
+  Les Abymes=阿比姆
+MQ|马提尼克|北美洲|Martinique
+  Fort-de-France=法兰西堡
+VI|美属维尔京群岛|北美洲|U.S. Virgin Islands
+  Charlotte Amalie~18.3419,-64.9307,America/St_Thomas=夏洛特阿马利亚
+VG|英属维尔京群岛|北美洲|British Virgin Islands
+  Road Town~18.4207,-64.6399,America/Tortola=罗德城
+KY|开曼群岛|北美洲|Cayman Islands
+  George Town@19.29,-81.38=乔治敦
+TC|特克斯和凯科斯群岛|北美洲|Turks and Caicos Islands
+  Cockburn Town~21.4612,-71.1419,America/Grand_Turk=科伯恩城
+BM|百慕大|北美洲|Bermuda
+  Hamilton~32.2949,-64.7814,Atlantic/Bermuda=汉密尔顿
+AI|安圭拉|北美洲|Anguilla
+  The Valley~18.2170,-63.0578,America/Anguilla=瓦利
+MS|蒙特塞拉特|北美洲|Montserrat
+  Brades~16.7918,-62.2106,America/Montserrat=布莱兹
+PM|圣皮埃尔和密克隆|北美洲|Saint Pierre and Miquelon
+  Saint-Pierre~46.7811,-56.1764,America/Miquelon=圣皮埃尔
+GL|格陵兰|北美洲|Greenland
+  Nuuk=努克
+BQ|荷兰加勒比区|北美洲|Caribbean Netherlands
+  Kralendijk~12.1443,-68.2655,America/Kralendijk=克拉伦代克
+
+## 欧洲
+GB|英国|欧洲|United Kingdom
+  London=伦敦
+  Manchester=曼彻斯特
+  Birmingham@52.48,-1.90=伯明翰
+  Liverpool=利物浦
+  Leeds=利兹
+  Sheffield=谢菲尔德
+  Bristol=布里斯托尔
+  Nottingham=诺丁汉
+  Newcastle upon Tyne=纽卡斯尔
+  Leicester=莱斯特
+  Coventry=考文垂
+  Southampton=南安普顿
+  Oxford=牛津
+  Cambridge@52.20,0.12=剑桥
+  York@53.96,-1.08=约克
+  Bath@51.38,-2.36=巴斯
+  Edinburgh=爱丁堡
+  Glasgow=格拉斯哥
+  Aberdeen@57.15,-2.10=阿伯丁
+  Cardiff=加的夫
+  Belfast=贝尔法斯特
+IE|爱尔兰|欧洲|Ireland
+  Dublin=都柏林
+  Cork=科克
+  Galway=戈尔韦
+FR|法国|欧洲|France
+  Paris=巴黎
+  Marseille=马赛
+  Lyon=里昂
+  Toulouse=图卢兹
+  Nice=尼斯
+  Nantes=南特
+  Strasbourg=斯特拉斯堡
+  Bordeaux=波尔多
+  Lille=里尔
+  Montpellier=蒙彼利埃
+  Rennes=雷恩
+  Grenoble=格勒诺布尔
+DE|德国|欧洲|Germany
+  Berlin=柏林
+  Hamburg=汉堡
+  Munich=慕尼黑
+  Cologne=科隆
+  Frankfurt am Main=法兰克福
+  Stuttgart=斯图加特
+  Duesseldorf=杜塞尔多夫
+  Dortmund=多特蒙德
+  Essen=埃森
+  Leipzig=莱比锡
+  Dresden=德累斯顿
+  Hanover=汉诺威
+  Nuremberg=纽伦堡
+  Bremen=不来梅
+  Bonn=波恩
+  Heidelberg=海德堡
+  Aachen=亚琛
+  Karlsruhe=卡尔斯鲁厄
+  Mannheim=曼海姆
+IT|意大利|欧洲|Italy
+  Rome=罗马
+  Milan=米兰
+  Naples=那不勒斯
+  Turin=都灵
+  Florence=佛罗伦萨
+  Venice=威尼斯
+  Bologna=博洛尼亚
+  Genoa=热那亚
+  Palermo=巴勒莫
+  Bari=巴里
+  Verona=维罗纳
+  Prato=普拉托
+ES|西班牙|欧洲|Spain
+  Madrid=马德里
+  Barcelona=巴塞罗那
+  Valencia@39.47,-0.38=瓦伦西亚
+  Seville=塞维利亚
+  Zaragoza=萨拉戈萨
+  Malaga=马拉加
+  Bilbao=毕尔巴鄂
+  Palma@39.57,2.65=帕尔马
+  Las Palmas de Gran Canaria=拉斯帕尔马斯
+  Santa Cruz de Tenerife=圣克鲁斯-德特内里费
+PT|葡萄牙|欧洲|Portugal
+  Lisbon=里斯本
+  Porto=波尔图
+  Funchal=丰沙尔（马德拉）
+  Ponta Delgada=蓬塔德尔加达（亚速尔）
+NL|荷兰|欧洲|Netherlands
+  Amsterdam=阿姆斯特丹
+  Rotterdam=鹿特丹
+  The Hague=海牙
+  Utrecht=乌得勒支
+  Eindhoven=埃因霍温
+  Groningen=格罗宁根
+  Leiden=莱顿
+  Delft=代尔夫特
+BE|比利时|欧洲|Belgium
+  Brussels=布鲁塞尔
+  Antwerpen=安特卫普
+  Gent=根特
+  Liege=列日
+  Leuven=鲁汶
+LU|卢森堡|欧洲|Luxembourg
+  Luxembourg=卢森堡
+CH|瑞士|欧洲|Switzerland
+  Bern=伯尔尼
+  Zurich=苏黎世
+  Geneva=日内瓦
+  Basel=巴塞尔
+  Lausanne=洛桑
+  Lucerne=卢塞恩
+AT|奥地利|欧洲|Austria
+  Vienna=维也纳
+  Salzburg=萨尔茨堡
+  Graz=格拉茨
+  Innsbruck=因斯布鲁克
+  Linz=林茨
+SE|瑞典|欧洲|Sweden
+  Stockholm=斯德哥尔摩
+  Gothenburg=哥德堡
+  Malmo=马尔默
+  Uppsala=乌普萨拉
+NO|挪威|欧洲|Norway
+  Oslo=奥斯陆
+  Bergen=卑尔根
+  Trondheim=特隆赫姆
+  Stavanger=斯塔万格
+DK|丹麦|欧洲|Denmark
+  Copenhagen=哥本哈根
+  Aarhus=奥胡斯
+  Odense=欧登塞
+FI|芬兰|欧洲|Finland
+  Helsinki=赫尔辛基
+  Espoo=埃斯波
+  Tampere=坦佩雷
+  Turku=图尔库
+  Oulu=奥卢
+IS|冰岛|欧洲|Iceland
+  Reykjavik=雷克雅未克
+RU|俄罗斯|欧洲|Russia
+  Moscow=莫斯科
+  Saint Petersburg=圣彼得堡
+  Kaliningrad=加里宁格勒
+  Kazan=喀山
+  Nizhniy Novgorod=下诺夫哥罗德
+  Samara=萨马拉
+  Volgograd=伏尔加格勒
+  Rostov-na-Donu=顿河畔罗斯托夫
+  Sochi=索契
+  Ufa=乌法
+  Perm=彼尔姆
+  Yekaterinburg=叶卡捷琳堡
+  Chelyabinsk=车里雅宾斯克
+  Omsk=鄂木斯克
+  Novosibirsk=新西伯利亚
+  Tomsk=托木斯克
+  Barnaul=巴尔瑙尔
+  Krasnoyarsk=克拉斯诺亚尔斯克
+  Irkutsk=伊尔库茨克
+  Ulan-Ude=乌兰乌德
+  Chita=赤塔
+  Yakutsk=雅库茨克
+  Blagoveshchensk@50.27,127.53=布拉戈维申斯克（海兰泡）
+  Khabarovsk=哈巴罗夫斯克（伯力）
+  Vladivostok=符拉迪沃斯托克（海参崴）
+  Yuzhno-Sakhalinsk=南萨哈林斯克
+  Magadan=马加丹
+  Petropavlovsk-Kamchatsky=堪察加彼得罗巴甫洛夫斯克
+UA|乌克兰|欧洲|Ukraine
+  Kyiv=基辅
+  Kharkiv=哈尔科夫
+  Odesa=敖德萨
+  Lviv=利沃夫
+  Dnipro=第聂伯
+BY|白俄罗斯|欧洲|Belarus
+  Minsk=明斯克
+PL|波兰|欧洲|Poland
+  Warsaw=华沙
+  Krakow=克拉科夫
+  Wroclaw=弗罗茨瓦夫
+  Gdansk=格但斯克
+  Poznan=波兹南
+  Lodz=罗兹
+CZ|捷克|欧洲|Czechia
+  Prague=布拉格
+  Brno=布尔诺
+SK|斯洛伐克|欧洲|Slovakia
+  Bratislava=布拉迪斯拉发
+HU|匈牙利|欧洲|Hungary
+  Budapest=布达佩斯
+  Debrecen=德布勒森
+RO|罗马尼亚|欧洲|Romania
+  Bucharest=布加勒斯特
+  Cluj-Napoca=克卢日-纳波卡
+BG|保加利亚|欧洲|Bulgaria
+  Sofia=索非亚
+GR|希腊|欧洲|Greece
+  Athens=雅典
+  Thessaloniki=塞萨洛尼基
+RS|塞尔维亚|欧洲|Serbia
+  Belgrade=贝尔格莱德
+HR|克罗地亚|欧洲|Croatia
+  Zagreb=萨格勒布
+  Split=斯普利特
+SI|斯洛文尼亚|欧洲|Slovenia
+  Ljubljana=卢布尔雅那
+BA|波黑|欧洲|Bosnia and Herzegovina
+  Sarajevo=萨拉热窝
+ME|黑山|欧洲|Montenegro
+  Podgorica=波德戈里察
+MK|北马其顿|欧洲|North Macedonia
+  Skopje=斯科普里
+AL|阿尔巴尼亚|欧洲|Albania
+  Tirana=地拉那
+XK|科索沃|欧洲|Kosovo
+  Pristina=普里什蒂纳
+MD|摩尔多瓦|欧洲|Moldova
+  Chisinau=基希讷乌
+LT|立陶宛|欧洲|Lithuania
+  Vilnius=维尔纽斯
+LV|拉脱维亚|欧洲|Latvia
+  Riga=里加
+EE|爱沙尼亚|欧洲|Estonia
+  Tallinn=塔林
+MT|马耳他|欧洲|Malta
+  Valletta~35.8989,14.5146,Europe/Malta=瓦莱塔
+CY|塞浦路斯|欧洲|Cyprus
+  Nicosia=尼科西亚
+  Limassol=利马索尔
+MC|摩纳哥|欧洲|Monaco
+  Monaco=摩纳哥
+AD|安道尔|欧洲|Andorra
+  Andorra la Vella=安道尔城
+LI|列支敦士登|欧洲|Liechtenstein
+  Vaduz~47.1415,9.5215,Europe/Vaduz=瓦杜兹
+SM|圣马力诺|欧洲|San Marino
+  San Marino~43.9356,12.4473,Europe/San_Marino=圣马力诺
+VA|梵蒂冈|欧洲|Vatican
+  Vatican City~41.9029,12.4534,Europe/Vatican=梵蒂冈城
+GI|直布罗陀|欧洲|Gibraltar
+  Gibraltar=直布罗陀
+IM|马恩岛|欧洲|Isle of Man
+  Douglas@54.15,-4.48=道格拉斯
+JE|泽西岛|欧洲|Jersey
+  Saint Helier~49.1858,-2.1100,Europe/Jersey=圣赫利尔
+GG|根西岛|欧洲|Guernsey
+  St Peter Port~49.4555,-2.5368,Europe/Guernsey=圣彼得港
+FO|法罗群岛|欧洲|Faroe Islands
+  Torshavn~62.0097,-6.7716,Atlantic/Faroe=托尔斯港
+AX|奥兰群岛|欧洲|Aland Islands
+  Mariehamn~60.0973,19.9348,Europe/Mariehamn=玛丽港
+SJ|斯瓦尔巴|欧洲|Svalbard
+  Longyearbyen~78.2232,15.6267,Arctic/Longyearbyen=朗伊尔城
+
+## 大洋洲
+AU|澳大利亚|大洋洲|Australia
+  Canberra=堪培拉
+  Sydney=悉尼
+  Melbourne=墨尔本
+  Brisbane=布里斯班
+  Perth=珀斯
+  Adelaide=阿德莱德
+  Gold Coast=黄金海岸
+  Hobart=霍巴特
+  Darwin=达尔文
+  Cairns=凯恩斯
+  Townsville=汤斯维尔
+  Newcastle@-32.93,151.78=纽卡斯尔
+  Wollongong=卧龙岗
+  Geelong=吉朗
+NZ|新西兰|大洋洲|New Zealand
+  Wellington=惠灵顿
+  Auckland=奥克兰
+  Christchurch=基督城
+  Hamilton@-37.79,175.28=汉密尔顿
+  Tauranga=陶朗加
+  Dunedin=但尼丁
+FJ|斐济|大洋洲|Fiji
+  Suva=苏瓦
+  Nadi=楠迪
+  Lautoka=劳托卡
+PG|巴布亚新几内亚|大洋洲|Papua New Guinea
+  Port Moresby=莫尔斯比港
+  Lae=莱城
+SB|所罗门群岛|大洋洲|Solomon Islands
+  Honiara=霍尼亚拉
+VU|瓦努阿图|大洋洲|Vanuatu
+  Port Vila=维拉港
+WS|萨摩亚|大洋洲|Samoa
+  Apia=阿皮亚
+TO|汤加|大洋洲|Tonga
+  Nuku'alofa~-21.1394,-175.2049,Pacific/Tongatapu=努库阿洛法
+KI|基里巴斯|大洋洲|Kiribati
+  Tarawa~1.3290,172.9790,Pacific/Tarawa=塔拉瓦
+  Kiritimati~1.8721,-157.4278,Pacific/Kiritimati=圣诞岛
+FM|密克罗尼西亚|大洋洲|Micronesia
+  Palikir~6.9248,158.1611,Pacific/Pohnpei=帕利基尔
+MH|马绍尔群岛|大洋洲|Marshall Islands
+  Majuro~7.0897,171.3803,Pacific/Majuro=马朱罗
+PW|帕劳|大洋洲|Palau
+  Ngerulmud~7.5006,134.6242,Pacific/Palau=恩吉鲁穆德
+NR|瑙鲁|大洋洲|Nauru
+  Yaren~-0.5466,166.9211,Pacific/Nauru=亚伦
+TV|图瓦卢|大洋洲|Tuvalu
+  Funafuti~-8.5211,179.1983,Pacific/Funafuti=富纳富提
+NC|新喀里多尼亚|大洋洲|New Caledonia
+  Noumea=努美阿
+PF|法属波利尼西亚|大洋洲|French Polynesia
+  Papeete=帕皮提
+GU|关岛|大洋洲|Guam
+  Hagatna~13.4757,144.7489,Pacific/Guam=阿加尼亚
+MP|北马里亚纳群岛|大洋洲|Northern Mariana Islands
+  Saipan~15.1833,145.7500,Pacific/Saipan=塞班
+AS|美属萨摩亚|大洋洲|American Samoa
+  Pago Pago~-14.2756,-170.7020,Pacific/Pago_Pago=帕果帕果
+CK|库克群岛|大洋洲|Cook Islands
+  Avarua~-21.2075,-159.7710,Pacific/Rarotonga=阿瓦鲁阿
+NU|纽埃|大洋洲|Niue
+  Alofi~-19.0595,-169.9187,Pacific/Niue=阿洛菲
+WF|瓦利斯和富图纳|大洋洲|Wallis and Futuna
+  Mata-Utu~-13.2825,-176.1736,Pacific/Wallis=马塔乌图
+NF|诺福克岛|大洋洲|Norfolk Island
+  Kingston~-29.0569,167.9617,Pacific/Norfolk=金斯敦
+
+## 南美洲
+BR|巴西|南美洲|Brazil
+  Brasilia=巴西利亚
+  Sao Paulo=圣保罗
+  Rio de Janeiro=里约热内卢
+  Salvador=萨尔瓦多
+  Belo Horizonte=贝洛奥里藏特
+  Curitiba=库里蒂巴
+  Porto Alegre=阿雷格里港
+  Recife=累西腓
+  Fortaleza=福塔莱萨
+  Manaus=马瑙斯
+  Belem=贝伦
+  Goiania=戈亚尼亚
+  Campinas=坎皮纳斯
+  Santos=桑托斯
+  Florianopolis=弗洛里亚诺波利斯
+  Natal=纳塔尔
+  Cuiaba=库亚巴
+  Campo Grande=大坎普
+  Porto Velho=韦柳港
+  Rio Branco=里奥布朗库
+  Boa Vista@2.82,-60.67=博阿维斯塔
+  Foz do Iguacu=伊瓜苏市
+AR|阿根廷|南美洲|Argentina
+  Buenos Aires=布宜诺斯艾利斯
+  Cordoba@-31.41,-64.18=科尔多瓦
+  Rosario=罗萨里奥
+  Mendoza=门多萨
+  La Plata=拉普拉塔
+  Mar del Plata=马德普拉塔
+  Salta=萨尔塔
+  San Miguel de Tucuman=图库曼
+  Ushuaia=乌斯怀亚
+CL|智利|南美洲|Chile
+  Santiago@-33.46,-70.65=圣地亚哥
+  Valparaiso=瓦尔帕莱索
+  Concepcion@-36.83,-73.05=康塞普西翁
+  Antofagasta=安托法加斯塔
+  Punta Arenas=蓬塔阿雷纳斯
+  Hanga Roa~-27.1500,-109.4333,Pacific/Easter=汉加罗阿（复活节岛）
+PE|秘鲁|南美洲|Peru
+  Lima=利马
+  Arequipa=阿雷基帕
+  Cusco=库斯科
+  Trujillo@-8.11,-79.03=特鲁希略
+CO|哥伦比亚|南美洲|Colombia
+  Bogota=波哥大
+  Medellin=麦德林
+  Cali=卡利
+  Barranquilla=巴兰基亚
+  Cartagena@10.40,-75.51=卡塔赫纳
+VE|委内瑞拉|南美洲|Venezuela
+  Caracas=加拉加斯
+  Maracaibo=马拉开波
+  Valencia@10.16,-68.00=巴伦西亚
+EC|厄瓜多尔|南美洲|Ecuador
+  Quito=基多
+  Guayaquil=瓜亚基尔
+  Cuenca@-2.90,-79.00=昆卡
+  Puerto Ayora~-0.7432,-90.3168,Pacific/Galapagos=阿约拉港（加拉帕戈斯）
+BO|玻利维亚|南美洲|Bolivia
+  La Paz@-16.50,-68.15=拉巴斯
+  Sucre=苏克雷
+  Santa Cruz de la Sierra=圣克鲁斯
+  Cochabamba=科恰班巴
+PY|巴拉圭|南美洲|Paraguay
+  Asuncion=亚松森
+  Ciudad del Este=东方市
+UY|乌拉圭|南美洲|Uruguay
+  Montevideo=蒙得维的亚
+GY|圭亚那|南美洲|Guyana
+  Georgetown@6.80,-58.16=乔治敦
+SR|苏里南|南美洲|Suriname
+  Paramaribo=帕拉马里博
+GF|法属圭亚那|南美洲|French Guiana
+  Cayenne=卡宴
+FK|福克兰群岛|南美洲|Falkland Islands
+  Stanley~-51.6977,-57.8517,Atlantic/Stanley=斯坦利
+
+## 非洲
+ZA|南非|非洲|South Africa
+  Pretoria=比勒陀利亚
+  Johannesburg=约翰内斯堡
+  Cape Town=开普敦
+  Durban=德班
+  Port Elizabeth=伊丽莎白港
+  Bloemfontein=布隆方丹
+EG|埃及|非洲|Egypt
+  Cairo=开罗
+  Alexandria@31.20,29.92=亚历山大
+  Giza=吉萨
+  Luxor=卢克索
+  Aswan=阿斯旺
+NG|尼日利亚|非洲|Nigeria
+  Abuja=阿布贾
+  Lagos=拉各斯
+  Kano=卡诺
+  Ibadan=伊巴丹
+  Port Harcourt=哈科特港
+KE|肯尼亚|非洲|Kenya
+  Nairobi=内罗毕
+  Mombasa=蒙巴萨
+  Kisumu=基苏木
+ET|埃塞俄比亚|非洲|Ethiopia
+  Addis Ababa=亚的斯亚贝巴
+  Dire Dawa=德雷达瓦
+TZ|坦桑尼亚|非洲|Tanzania
+  Dodoma=多多马
+  Dar es Salaam=达累斯萨拉姆
+  Arusha=阿鲁沙
+  Zanzibar=桑给巴尔
+UG|乌干达|非洲|Uganda
+  Kampala=坎帕拉
+RW|卢旺达|非洲|Rwanda
+  Kigali=基加利
+BI|布隆迪|非洲|Burundi
+  Gitega=基特加
+  Bujumbura=布琼布拉
+MA|摩洛哥|非洲|Morocco
+  Rabat=拉巴特
+  Casablanca=卡萨布兰卡
+  Marrakesh=马拉喀什
+  Tangier=丹吉尔
+  Fes=非斯
+DZ|阿尔及利亚|非洲|Algeria
+  Algiers=阿尔及尔
+  Oran=奥兰
+  Constantine=君士坦丁
+TN|突尼斯|非洲|Tunisia
+  Tunis=突尼斯
+LY|利比亚|非洲|Libya
+  Tripoli@32.89,13.19=的黎波里
+  Benghazi=班加西
+SD|苏丹|非洲|Sudan
+  Khartoum=喀土穆
+  Port Sudan=苏丹港
+SS|南苏丹|非洲|South Sudan
+  Juba=朱巴
+GH|加纳|非洲|Ghana
+  Accra=阿克拉
+  Kumasi=库马西
+CI|科特迪瓦|非洲|Ivory Coast
+  Yamoussoukro=亚穆苏克罗
+  Abidjan=阿比让
+SN|塞内加尔|非洲|Senegal
+  Dakar=达喀尔
+ML|马里|非洲|Mali
+  Bamako=巴马科
+BF|布基纳法索|非洲|Burkina Faso
+  Ouagadougou=瓦加杜古
+NE|尼日尔|非洲|Niger
+  Niamey=尼亚美
+TD|乍得|非洲|Chad
+  N'Djamena=恩贾梅纳
+CM|喀麦隆|非洲|Cameroon
+  Yaounde=雅温得
+  Douala=杜阿拉
+GA|加蓬|非洲|Gabon
+  Libreville=利伯维尔
+CG|刚果（布）|非洲|Republic of the Congo
+  Brazzaville=布拉柴维尔
+  Pointe-Noire=黑角
+CD|刚果（金）|非洲|DR Congo
+  Kinshasa=金沙萨
+  Lubumbashi=卢本巴希
+  Goma=戈马
+CF|中非|非洲|Central African Republic
+  Bangui=班吉
+GQ|赤道几内亚|非洲|Equatorial Guinea
+  Malabo=马拉博
+AO|安哥拉|非洲|Angola
+  Luanda=罗安达
+ZM|赞比亚|非洲|Zambia
+  Lusaka=卢萨卡
+  Ndola=恩多拉
+ZW|津巴布韦|非洲|Zimbabwe
+  Harare=哈拉雷
+  Bulawayo=布拉瓦约
+MZ|莫桑比克|非洲|Mozambique
+  Maputo=马普托
+  Beira=贝拉
+MW|马拉维|非洲|Malawi
+  Lilongwe=利隆圭
+  Blantyre=布兰太尔
+MG|马达加斯加|非洲|Madagascar
+  Antananarivo=塔那那利佛
+MU|毛里求斯|非洲|Mauritius
+  Port Louis=路易港
+SC|塞舌尔|非洲|Seychelles
+  Victoria~-4.6191,55.4513,Indian/Mahe=维多利亚
+KM|科摩罗|非洲|Comoros
+  Moroni=莫罗尼
+BW|博茨瓦纳|非洲|Botswana
+  Gaborone=哈博罗内
+NA|纳米比亚|非洲|Namibia
+  Windhoek=温得和克
+LS|莱索托|非洲|Lesotho
+  Maseru=马塞卢
+SZ|斯威士兰|非洲|Eswatini
+  Mbabane=姆巴巴内
+  Manzini=曼齐尼
+DJ|吉布提|非洲|Djibouti
+  Djibouti=吉布提
+ER|厄立特里亚|非洲|Eritrea
+  Asmara=阿斯马拉
+SO|索马里|非洲|Somalia
+  Mogadishu=摩加迪沙
+  Hargeysa=哈尔格萨
+LR|利比里亚|非洲|Liberia
+  Monrovia=蒙罗维亚
+SL|塞拉利昂|非洲|Sierra Leone
+  Freetown=弗里敦
+GN|几内亚|非洲|Guinea
+  Conakry=科纳克里
+GW|几内亚比绍|非洲|Guinea-Bissau
+  Bissau=比绍
+GM|冈比亚|非洲|Gambia
+  Banjul~13.4549,-16.5790,Africa/Banjul=班珠尔
+CV|佛得角|非洲|Cabo Verde
+  Praia=普拉亚
+ST|圣多美和普林西比|非洲|Sao Tome and Principe
+  Sao Tome=圣多美
+TG|多哥|非洲|Togo
+  Lome=洛美
+BJ|贝宁|非洲|Benin
+  Porto-Novo=波多诺伏
+  Cotonou=科托努
+MR|毛里塔尼亚|非洲|Mauritania
+  Nouakchott=努瓦克肖特
+EH|西撒哈拉|非洲|Western Sahara
+  Laayoune=阿尤恩
+RE|留尼汪|非洲|Reunion
+  Saint-Denis@-20.88,55.45=圣但尼
+YT|马约特|非洲|Mayotte
+  Mamoudzou=马穆楚
+SH|圣赫勒拿|非洲|Saint Helena
+  Jamestown~-15.9244,-5.7181,Atlantic/St_Helena=詹姆斯敦

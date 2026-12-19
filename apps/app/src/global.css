@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+  --font-serif:
+    'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', 'SimSun', Georgia, serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+/*
+ * 按界面语言选字体（lib/i18n 会设置 <html lang>）：
+ * 中文字体里的标点（’ “ ” « » 等）是全角的，外文界面要让西文/阿拉伯文字体排在前面，
+ * 汉字（命理内容）再回退到中文字体。繁體优先用繁体字形。
+ */
+html[lang='zh-TW'] {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans CNS', 'Noto Sans TC',
+    'Microsoft JhengHei', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  --font-serif:
+    'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', 'Noto Serif SC', 'Songti SC', serif;
+}
+html[lang='en'],
+html[lang='fr'],
+html[lang='es'],
+html[lang='ru'] {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
+    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+html[lang='ar'] {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', Tahoma, Arial,
+    'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  background-color: #F2F2F7;
+  color: #000000;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(200, 55, 45, 0.16);
+  color: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  html,
+  body,
+  #root {
+    background-color: #000000;
+    color: #FFFFFF;
+  }
+
+  ::selection {
+    background-color: rgba(255, 107, 94, 0.30);
+    color: #FFFFFF;
+  }
+}

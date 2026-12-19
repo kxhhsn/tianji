@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.expo/
+*.tsbuildinfo
+.DS_Store
+__pycache__/
+*.log
+
+# 环境变量与密钥：不要提交
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+keystore.properties
+
+# 构建产物
+*.apk
+*.aab

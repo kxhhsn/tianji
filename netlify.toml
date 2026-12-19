@@ -1,0 +1,13 @@
+# Netlify 部署配置（说明见 docs/DEPLOY.md）。响应头在 apps/app/public/_headers。
+[build]
+  command = "npm run build:web"
+  publish = "apps/app/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 单页应用：没有对应文件的地址都返回 index.html（真实文件优先，不会覆盖脚本和图片）
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

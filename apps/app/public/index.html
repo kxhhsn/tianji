@@ -1,0 +1,160 @@
+<!doctype html>
+<!--
+  天机网页版页面模板（apps/app/public/index.html）。单页应用：所有地址都返回本页，由前端路由显示对应页面。
+  说明见 docs/DEPLOY.md。注意：导出时按字符串替换第一个 head / body 结束标签插入脚本，注释里不要写出这两个标签。
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>天机 · 观星知命</title>
+    <meta name="description" content="天机：免费八字排盘与命理解读。四柱八字、大运流年、每日运势、黄历择吉、合婚、紫微斗数、称骨、灵签，支持真太阳时与全球出生地，可接入 DeepSeek 等 AI 详批。档案只保存在你自己的浏览器里。" />
+    <meta name="keywords" content="八字,八字排盘,四柱八字,生辰八字,命理,大运,流年,每日运势,黄历,择吉,合婚,紫微斗数,称骨,灵签,真太阳时,天机" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <!-- 年份、日期里的数字不要被 iOS 识别成电话号码 -->
+    <meta name="format-detection" content="telephone=no" />
+    <!-- 添加到主屏幕后像 App 一样全屏打开 -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="天机" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <!-- 分享链接时的标题与摘要（微信、Telegram、Facebook 等） -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="天机" />
+    <meta property="og:title" content="天机 · 观星知命" />
+    <meta property="og:description" content="免费八字排盘与命理解读：大运流年、每日运势、黄历择吉、合婚、紫微斗数，可接入 AI 详批。" />
+    <meta name="twitter:card" content="summary" />
+    <!-- 标题字体（Google Fonts）异步加载，见 fonts.js -->
+    <script src="/fonts.js" async></script>
+    <!-- react-native-web 推荐的根样式：整页不滚动，由页面里的 ScrollView 滚动 -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <style>
+      html,
+      body,
+      #root {
+        background-color: #f2f2f7;
+        color: #000000;
+      }
+      /* 脚本下载完之前的启动画面（React 首次渲染时会替换 #root 里的内容） */
+      .boot {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', 'SimSun', serif;
+        animation: boot-in 0.6s ease-out 0.15s both;
+      }
+      .boot svg {
+        width: 96px;
+        height: 96px;
+      }
+      .boot .m1 {
+        stop-color: #3d5378;
+      }
+      .boot .m2 {
+        stop-color: #1c2740;
+      }
+      .boot .star {
+        fill: #c8372d;
+      }
+      .boot b {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        margin-right: -0.3em;
+      }
+      .boot small {
+        font-size: 13px;
+        letter-spacing: 0.4em;
+        margin-right: -0.4em;
+        opacity: 0.55;
+      }
+      noscript {
+        display: block;
+        padding: 48px 24px;
+        text-align: center;
+        font: 15px/1.7 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      }
+      @keyframes boot-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body,
+        #root {
+          background-color: #000000;
+          color: #ffffff;
+        }
+        .boot .m1 {
+          stop-color: #eef3f9;
+        }
+        .boot .m2 {
+          stop-color: #b4c6db;
+        }
+        .boot .star {
+          fill: #ff6b5e;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>天机需要启用 JavaScript 才能使用。<br />Please enable JavaScript to use Tianji.</noscript>
+    <div id="root">
+      <div class="boot" aria-label="天机 · 观星知命">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <defs>
+            <linearGradient id="boot-moon" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0" class="m1" />
+              <stop offset="1" class="m2" />
+            </linearGradient>
+            <mask id="boot-cut">
+              <rect x="-512" y="-512" width="2048" height="2048" fill="#fff" />
+              <circle cx="604" cy="432" r="252" fill="#000" />
+            </mask>
+          </defs>
+          <g transform="translate(512 512) translate(-498 -540)">
+            <circle cx="498" cy="530" r="292" fill="url(#boot-moon)" mask="url(#boot-cut)" />
+            <path class="star" d="M700 286 C706 336 718 348 768 354 C718 360 706 372 700 422 C694 372 682 360 632 354 C682 348 694 336 700 286 Z" />
+          </g>
+        </svg>
+        <b>天机</b>
+        <small>观星知命</small>
+      </div>
+    </div>
+  </body>
+</html>

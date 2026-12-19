@@ -1,0 +1,11 @@
+name: 功能建议 / Feature request
+description: 新功能或改进建议
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 建议 / Idea
+      description: 想要什么功能、解决什么问题；命理算法相关请附上流派或出处。
+    validations:
+      required: true
