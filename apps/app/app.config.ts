@@ -10,7 +10,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...config.android,
     // 应用唯一标识，上架后不可更改
     package: 'com.mim.bazi',
-    versionCode: 11,
+    versionCode: 12,
+    // 不进系统云备份：档案和 Key 本来就不在备份范围里，但已排的提醒（标题带档案名字）会被带上
+    allowBackup: false,
     // 依赖库默认带入但本应用用不到的权限：悬浮窗（RN 调试用）、指纹/生物识别（secure-store 可选功能）
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW',
@@ -68,5 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     './plugins/withReleaseSigning',
     // 允许连接局域网 http 地址（电脑上的 Ollama）
     './plugins/withCleartextTraffic',
+    // 存储权限只在安卓 10 及以下声明：安卓 11 起保存海报不需要任何权限
+    './plugins/withStoragePermissionLimit',
   ],
 });

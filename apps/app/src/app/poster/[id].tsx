@@ -766,10 +766,13 @@ export default function PosterScreen() {
     setStatusMsg(null);
     setBusyAction('save');
     try {
-      const perm = await MediaLibrary.requestPermissionsAsync(true);
-      if (!perm.granted) {
-        setStatusMsg({ ok: false, text: t('poster.noAlbumPerm') });
-        return;
+      // 安卓 11+ 往相册里新增图片不需要任何权限；安卓 10 及以下、iOS 才要申请（见 plugins/withStoragePermissionLimit.js）
+      if (Platform.OS !== 'android' || Number(Platform.Version) < 30) {
+        const perm = await MediaLibrary.requestPermissionsAsync(true);
+        if (!perm.granted) {
+          setStatusMsg({ ok: false, text: t('poster.noAlbumPerm') });
+          return;
+        }
       }
       const uri = await captureRef(viewShotRef, {
         format: 'png',

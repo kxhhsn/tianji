@@ -6,7 +6,8 @@
 
 - Android SDK（默认 `~/Android/Sdk`）+ JDK 17（默认 `~/.local/jdk-17`，可用 `JAVA_HOME` 覆盖）。
 - 建一个 Android 15 虚拟机（例如 Pixel 6、手势导航），下文以 `mim35` 为例。
-- Linux 需要 `/dev/kvm` 权限：`sudo setfacl -m u:$USER:rw /dev/kvm`（重启后失效）。
+- Linux 需要 `/dev/kvm` 权限：`sudo usermod -aG kvm $USER`，重新登录后长期有效。
+  不要用 `setfacl` 临时授权：实测约 1 分钟后就被系统自动收回，新开的模拟器启动不了。
 - 启动：`~/Android/Sdk/emulator/emulator -avd mim35 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect`
 
 ## 测试包
@@ -34,7 +35,8 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 - 老版本数据直接覆盖升级，档案还在。
 - 新建档案：键盘输入、出生地搜索（含海外城市夏令时）、日期/时辰选择后键盘不会再弹出。
-- 命盘、紫微、海报保存到相册。
+- 命盘、紫微、海报保存到相册。改动相册或存储权限时，还要在 Android 12 和 Android 10 上各测一遍（拒绝、允许两种情况）：
+  Android 11 起保存图片不需要权限，Android 10 及以下必须申请，走的是两套原生代码。
 - AI 设置：获取模型、测试连接、详批与问命流式输出；问命输入栏不被键盘挡住。
 - 切换阿拉伯语（从右往左重载）再切回。
 - 每日提醒：权限弹窗、排程、App 关闭时点通知进入当天运势。

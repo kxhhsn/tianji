@@ -47,6 +47,10 @@ import {
   View,
 } from 'react-native';
 
+/** 手机 App 里 Key 存在系统加密存储；浏览器没有加密存储，文字要如实说明 */
+const PRIVACY_FOOTER =
+  Platform.OS === 'web' ? 'aiSettings.privacyFooterWeb' : 'aiSettings.privacyFooter';
+
 export default function AiSettingsScreen() {
   const { colors, iconColors, wuXing } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -189,7 +193,7 @@ export default function AiSettingsScreen() {
             })}
 
             <View style={styles.privacyFooter}>
-              <Text style={styles.privacyFooterText}>{t('aiSettings.privacyFooter')}</Text>
+              <Text style={styles.privacyFooterText}>{t(PRIVACY_FOOTER)}</Text>
             </View>
           </>
         )}
@@ -849,7 +853,7 @@ function ProviderDetailView({
 
       {/* 隐私说明 */}
       <View style={styles.privacyFooter}>
-        <Text style={styles.privacyFooterText}>{t('aiSettings.privacyFooter')}</Text>
+        <Text style={styles.privacyFooterText}>{t(PRIVACY_FOOTER)}</Text>
       </View>
     </View>
   );
