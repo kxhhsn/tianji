@@ -35,8 +35,11 @@ fi
 
 if [ -f "$PROPS" ]; then
   echo ">> 使用正式签名：$PROPS"
-  while IFS='=' read -r k v; do
-    [ -n "$k" ] && export "ORG_GRADLE_PROJECT_${k}=${v}"
+  # 只认「名称=值」的行：注释、空行、Windows 换行符都不会出错
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [[ "${line%$'\r'}" =~ ^([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+      export "ORG_GRADLE_PROJECT_${BASH_REMATCH[1]}=${BASH_REMATCH[2]}"
+    fi
   done < "$PROPS"
 else
   echo ">> 未找到签名配置，使用调试签名（仅供测试，正式发布前请配置）"

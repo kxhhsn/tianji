@@ -71,8 +71,12 @@ export function BirthInputForm({
   const [location, setLocation] = useState<BirthLocation | undefined>(initialValue?.location);
 
   const [showAdvanced, setShowAdvanced] = useState(false);
+  // 没填出生地或时辰不详的档案，存的 useTrueSolarTime 恒为 false（那时没得算），不是用户关掉的：
+  // 之后补填城市、时辰时按「我的」里的默认设置来
   const [useTrueSolarTime, setUseTrueSolarTime] = useState(
-    initialValue?.useTrueSolarTime ?? settings.useTrueSolarTime,
+    initialValue?.location && !initialValue.timeUnknown
+      ? (initialValue.useTrueSolarTime ?? settings.useTrueSolarTime)
+      : settings.useTrueSolarTime,
   );
   const [ziHourMode, setZiHourMode] = useState<'split' | 'whole'>(
     initialValue?.ziHourMode ?? settings.ziHourMode,

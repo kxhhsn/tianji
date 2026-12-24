@@ -15,6 +15,7 @@ import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
 import { useFamilyFortunes } from '@/lib/bazi';
 import { useFormat, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import { useProfilesHydrated } from '@/store/profiles';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
@@ -38,13 +39,14 @@ export default function FamilyFortunesScreen() {
 
   const [scope, setScope] = useState<FamilyScope>('today');
 
-  const targetDate = useMemo(() => {
-    const d = new Date();
-    if (scope === 'tomorrow') {
-      d.setDate(d.getDate() + 1);
-    }
-    return d;
-  }, [scope]);
+  const today = useToday();
+  const targetDate = useMemo(
+    () =>
+      scope === 'tomorrow'
+        ? new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+        : today,
+    [scope, today],
+  );
 
   const rawList = useFamilyFortunes(targetDate);
 

@@ -9,7 +9,7 @@ export { LanguageNoticeBanner } from './LanguageNoticeBanner';
 export { LanguagePickerSheet } from './LanguagePickerSheet';
 export { LevelSeal, type LevelSealTone } from './LevelSeal';
 export { ListRow, type ListRowProps } from './ListRow';
-export { ProfileAvatarSeal, ProfilePickerSheet, formatProfileMeta } from './ProfilePickerSheet';
+export { ProfileAvatarSeal, ProfilePickerSheet } from './ProfilePickerSheet';
 export { SegmentedControl, type SegmentOption } from './SegmentedControl';
 export { Sheet } from './Sheet';
 export { EmptyState, LoadingState } from './States';

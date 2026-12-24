@@ -6,11 +6,13 @@
 
 - Node 22（见 `.nvmrc`），npm workspaces
 - 安卓构建另需 JDK 17 与 Android SDK（见 `scripts/build-apk.sh` 开头的说明）
+- 代码里到处能看到的 `mim`（`@mim/bazi-core`、`com.mim.bazi`、`mimbazi://`、`~/.mim/`）是项目早期的代号，产品名是「天机 / tianji」。
+  安卓包名不能改：改了就变成另一个 App，老用户没法覆盖升级
 
 ```bash
 npm ci
 npm run web        # 浏览器里开发
-npm test           # 核心库单测
+npm test           # 核心库 + App 逻辑单测
 npm run typecheck
 npm run lint
 ```
@@ -20,6 +22,7 @@ npm run lint
 - `npm test`、`npm run typecheck`、`npm run lint` 全部通过（CI 会再跑一遍，并构建网页版）。
 - 命理算法改动：在 `packages/bazi-core/test/` 里加测试；有意修改中文解读时用 `npx vitest run -u` 更新快照，并在 PR 里说明原因。
 - 界面文字一律走词典（`t('键')`），新键要在 7 种语言里都补上（缺键会类型报错）。
+- AI 请求、本地存储、语言切换的改动：在 `apps/app/test/` 里加测试。
 - 改了界面：在浏览器里实际打开相关页面，确认控制台无报错。
 - 改了安卓相关部分（键盘、通知、按钮布局）：在模拟器或真机上测试，见 [docs/ANDROID_TESTING.md](docs/ANDROID_TESTING.md)。
 - 不要提交任何 API Key、签名文件（`*.jks`、`keystore.properties`）或 `.env`。

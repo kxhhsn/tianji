@@ -3,7 +3,8 @@
 天机网页版：内网 / 局域网测试用的静态服务器（Python 3.7+，不需要 root、不需要装任何依赖）。
 
 行为与线上托管一致：
-- 真实文件优先；其他地址一律返回 index.html（单页应用，/chart/xxx 这类地址刷新也能打开）
+- 真实文件优先；其他地址一律返回 index.html（单页应用，/chart/xxx 这类地址刷新也能打开）；
+  脚本、图片、字体目录里有 404.html，那里找不到文件就返回 404
 - 响应头按网站目录里的 _headers 加（安全头、CSP、带哈希文件的长期缓存）；页面本身不缓存
 - 浏览器支持 gzip 时，文本文件压缩后发送
 
@@ -82,8 +83,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def serve(self, head):
         url_path = unquote(urlsplit(self.path).path)
         file = os.path.realpath(os.path.join(ROOT, url_path.lstrip('/')))
+        missing = False
         if not file.startswith(ROOT + os.sep) or not os.path.isfile(file):
-            file = os.path.join(ROOT, 'index.html')
+            not_found = os.path.realpath(os.path.join(ROOT, url_path.lstrip('/').split('/')[0], '404.html'))
+            missing = not_found.startswith(ROOT + os.sep) and os.path.isfile(not_found)
+            file = not_found if missing else os.path.join(ROOT, 'index.html')
         ext = os.path.splitext(file)[1].lower()
         with open(file, 'rb') as f:
             body = f.read()
@@ -91,7 +95,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if use_gzip:
             body = gzipped(file, body)
 
-        self.send_response(200)
+        self.send_response(404 if missing else 200)
         self.send_header('Content-Type', TYPES.get(ext, 'application/octet-stream'))
         self.send_header('Content-Length', str(len(body)))
         if use_gzip:
@@ -100,9 +104,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         for pattern, headers in RULES:
             if (pattern.endswith('*') and url_path.startswith(pattern[:-1])) or url_path == pattern:
                 for name, value in headers:
-                    self.send_header(name, value)
+                    if not (missing and name.lower() == 'cache-control'):
+                        self.send_header(name, value)
         if ext == '.html':
-            self.send_header('Cache-Control', 'no-cache')
+            self.send_header('Cache-Control', 'no-store' if missing else 'no-cache')
         self.end_headers()
         if not head:
             self.wfile.write(body)

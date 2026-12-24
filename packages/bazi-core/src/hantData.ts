@@ -1,6 +1,6 @@
 /**
  * 简体 → 繁体（台湾用字）转换表（自动生成，勿手改）。
- * 数据来自 OpenCC（Apache-2.0，https://github.com/BYVoid/OpenCC），生成脚本 scripts/data/hant.py。
+ * 数据来自 OpenCC（Apache-2.0，https://github.com/BYVoid/OpenCC），只保留用得到的词组并调整了几处命理用字；许可证见 licenses/，生成脚本 scripts/data/hant.py。
  * CHARS：单字默认转换，"简繁简繁…" 两两成对；PHRASES：逐字转换会出错的词组 "简|繁,简|繁…"
  */
 /* eslint-disable */

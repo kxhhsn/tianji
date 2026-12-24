@@ -12,7 +12,7 @@ ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
 [ -f "$PROPS" ] || { echo "找不到签名配置：$PROPS" >&2; exit 1; }
 
-prop() { grep "^$1=" "$PROPS" | head -1 | cut -d= -f2-; }
+prop() { grep "^$1=" "$PROPS" | head -1 | cut -d= -f2- | tr -d '\r'; }
 STORE_FILE="$(prop MIM_UPLOAD_STORE_FILE)"
 KEY_ALIAS="$(prop MIM_UPLOAD_KEY_ALIAS)"
 # 密码通过环境变量传给 apksigner，不出现在命令行（ps 看不到）

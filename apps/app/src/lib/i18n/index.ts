@@ -12,7 +12,7 @@
  *
  * 注意（React Compiler）：useT()/useTc() 在语言变化时返回新的函数，依赖它们的 memo 会自动更新。
  */
-import { setContentLang, toHant, type ContentLang } from '@mim/bazi-core';
+import { getLunarYearMonths, lunarDayLabel, setContentLang, toHant, withContentLang, type BirthInput, type ContentLang } from '@mim/bazi-core';
 import { reloadAppAsync } from 'expo';
 import { getLocales } from 'expo-localization';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -113,14 +113,16 @@ export function useLocale(): LocaleState {
 /** 设置语言。返回前已持久化；需要改书写方向时，原生端会重载应用 */
 export async function setLocale(setting: LocaleSetting): Promise<void> {
   useLocaleStore.getState().setSetting(setting);
-  if (applyLocaleDirection(resolveLocale(setting)) === 'reload') await reloadForDirection();
+  const locale = resolveLocale(setting);
+  if (applyLocaleDirection(locale) === 'reload') await reloadForDirection(localeInfo(locale).rtl);
 }
 
-async function reloadForDirection() {
+async function reloadForDirection(rtl: boolean) {
   const st = useLocaleStore.getState();
-  // 15 秒内重载过就不再重载，避免方向设置没生效时无限重启
-  if (Date.now() - st.directionReloadAt < 15_000) return;
-  st.markDirectionReload();
+  // 15 秒内刚为同一个方向重载过、方向却还不对，说明设置没生效，不再重载（避免无限重启）。
+  // 换到另一个方向不受限制：切到阿拉伯语后马上切回来，也要能重载
+  if (st.directionReloadRtl === rtl && Date.now() - st.directionReloadAt < 15_000) return;
+  st.markDirectionReload(rtl);
   // 给持久化一点时间写盘，再重载
   await new Promise((r) => setTimeout(r, 300));
   await reloadAppAsync('locale direction changed');
@@ -135,7 +137,8 @@ export function useLocaleSync(): void {
   const setting = useLocaleStore((s) => s.setting);
   useEffect(() => {
     if (!hydrated) return;
-    if (applyLocaleDirection(resolveLocale(setting)) === 'reload') void reloadForDirection();
+    const locale = resolveLocale(setting);
+    if (applyLocaleDirection(locale) === 'reload') void reloadForDirection(localeInfo(locale).rtl);
   }, [hydrated, setting]);
 }
 
@@ -208,9 +211,30 @@ export function useTc(): (text: string) => string {
 
 // ───────────────────────── 格式化 ─────────────────────────
 
+type BirthDate = Pick<BirthInput, 'calendar' | 'year' | 'month' | 'day' | 'isLeapMonth'>;
+
+/** 出生日期按填写时的历法显示。农历月日要用农历的叫法，不能套公历格式（二月会被译成 February，闰月也会丢） */
+function formatBirthDate(locale: AppLocale, b: BirthDate): string {
+  if (b.calendar !== 'lunar') return `${translate(locale, 'common.solar')} ${formatDate(locale, b.year, b.month, b.day)}`;
+  return withContentLang(contentLangOf(locale), () => {
+    const months = getLunarYearMonths(b.year);
+    const month =
+      months.find((m) => m.month === b.month && m.isLeap === Boolean(b.isLeapMonth)) ?? months.find((m) => m.month === b.month);
+    const date = translate(locale, 'form.lunarDateText', {
+      year: b.year,
+      leap: '',
+      month: month?.label ?? String(b.month),
+      day: lunarDayLabel(b.day),
+    });
+    return `${translate(locale, 'common.lunar')} ${date}`;
+  });
+}
+
 export interface Formatters {
   /** 1995年5月3日 / May 3, 1995 … */
   date: (year: number, month: number, day: number) => string;
+  /** 档案里填的出生日期，带历法：'公历 1995年5月3日'、'农历 2023年闰二月十五' / 'Lunar 2023 Leap 2nd month Day 15' */
+  birthDate: (b: BirthDate) => string;
   /** 5月3日 / May 3 … */
   monthDay: (month: number, day: number) => string;
   /** 1995年5月 / May 1995 … */
@@ -242,6 +266,7 @@ export function useFormat(): Formatters {
   return useMemo(
     () => ({
       date: (y, m, d) => formatDate(locale, y, m, d),
+      birthDate: (b) => formatBirthDate(locale, b),
       monthDay: (m, d) => formatMonthDay(locale, m, d),
       yearMonth: (y, m) => formatYearMonth(locale, y, m),
       time: (h, mi) => formatTime(locale, h, mi),

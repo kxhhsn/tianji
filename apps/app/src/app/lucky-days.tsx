@@ -18,6 +18,7 @@ import {
 } from '@/lib/bazi';
 import { useFormat, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import type { UiKey } from '@/locales/zh-Hans';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -59,12 +60,8 @@ export default function LuckyDaysScreen() {
   const [weekendOnly, setWeekendOnly] = useState(false);
   const [daJiOnly, setDaJiOnly] = useState(false);
 
-  const { fromDate, toDate } = useMemo(() => {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const end = addMonths(start, Number(rangeMonths));
-    return { fromDate: start, toDate: end };
-  }, [rangeMonths]);
+  const fromDate = useToday();
+  const toDate = useMemo(() => addMonths(fromDate, Number(rangeMonths)), [fromDate, rangeMonths]);
 
   const result = useLuckyDays(event, fromDate, toDate, selectedIds);
 

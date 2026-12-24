@@ -10,7 +10,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https: http:; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
-# 带内容哈希的脚本、样式和图片：长期缓存
+# 带内容哈希的脚本、样式和图片：长期缓存（文件不存在时由各目录的 404.html 返回 404，不会退回 index.html）
 /_expo/static/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/*

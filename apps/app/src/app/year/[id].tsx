@@ -16,9 +16,10 @@ import {
 } from '@/components/ui';
 import { Fonts, getDailyLevelToken } from '@/constants/theme';
 import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
-import { useChart, useProfile, useYearFortune, type MonthFortuneItem } from '@/lib/bazi';
+import { useBeforeLiChun, useChart, useProfile, useYearFortune, type MonthFortuneItem } from '@/lib/bazi';
 import { useFormat, useLocale, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import type { UiKey } from '@/locales/zh-Hans';
 import { useProfilesHydrated } from '@/store/profiles';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -55,7 +56,7 @@ export default function YearFortuneScreen() {
     return f.date(Number(m[1]), Number(m[2]), Number(m[3]));
   };
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = useToday().getFullYear();
   const [year, setYear] = useState<number>(() => parseYearParam(yearParam));
   const [selectedMonthIdx, setSelectedMonthIdx] = useState<number>(1);
   const [yearPickerOpen, setYearPickerOpen] = useState(false);
@@ -63,6 +64,7 @@ export default function YearFortuneScreen() {
   const profile = useProfile(id);
   const chartRes = useChart(id);
   const fortune = useYearFortune(id, year);
+  const beforeLiChun = useBeforeLiChun(fortune);
 
   const availableYears = useMemo(() => {
     if (chartRes?.status !== 'ok') return [];
@@ -153,6 +155,16 @@ export default function YearFortuneScreen() {
             <ChevronRight size={18} color={colors.label} />
           </Pressable>
         </View>
+
+        {fortune && beforeLiChun ? (
+          <Text style={styles.yearNote}>
+            {t('year.beforeLiChun', {
+              gz: f.termWith(fortune.ganZhi),
+              date: f.date(beforeLiChun.year, beforeLiChun.month, beforeLiChun.day),
+              prev: f.termWith(beforeLiChun.currentGanZhi),
+            })}
+          </Text>
+        ) : null}
 
         {/* 超出大运范围提示 */}
         {!fortune || !levelToken ? (
@@ -528,6 +540,13 @@ const makeStyles = ({ colors, radius, space }: AppTheme) =>
       fontSize: 18,
       fontWeight: '700',
       color: colors.label,
+    },
+    yearNote: {
+      fontSize: 12.5,
+      lineHeight: 18,
+      textAlign: 'center',
+      color: colors.secondaryLabel,
+      paddingHorizontal: 8,
     },
     yearCenterSub: {
       fontSize: 12.5,

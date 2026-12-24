@@ -14,6 +14,7 @@ import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
 import { useChart, useProfile, useYearCompare } from '@/lib/bazi';
 import { useFormat, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import type { UiKey } from '@/locales/zh-Hans';
 import { useProfilesHydrated } from '@/store/profiles';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -40,7 +41,7 @@ export default function YearCompareScreen() {
   const f = useFormat();
   const hydrated = useProfilesHydrated();
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = useToday().getFullYear();
   const [yearA, setYearA] = useState<number>(() => parseYear(a, currentYear));
   const [yearB, setYearB] = useState<number>(() => parseYear(b, currentYear + 1));
   const [pickingSide, setPickingSide] = useState<'a' | 'b' | null>(null);

@@ -1,5 +1,9 @@
 # 天机 · 观星知命
 
+[![下载安卓版](https://img.shields.io/github/v/release/kxhhsn/tianji?label=%E4%B8%8B%E8%BD%BD%E5%AE%89%E5%8D%93%E7%89%88&color=c8372d)](https://github.com/kxhhsn/tianji/releases/latest)
+[![CI](https://github.com/kxhhsn/tianji/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kxhhsn/tianji/actions/workflows/ci.yml)
+[![许可证 MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](LICENSE)
+
 八字排盘与命理解读应用。Expo 一套代码同时出 **Android App** 和 **网页版**，所有计算在本地完成，没有服务器，不收集数据。
 
 <p>
@@ -8,6 +12,19 @@
   <img src="docs/screenshots/chart-en.png" width="200" alt="四柱命盘（英文界面）">
   <img src="docs/screenshots/ziwei-en.png" width="200" alt="紫微斗数（英文界面）">
 </p>
+
+## 下载与使用
+
+**安卓手机**（Android 7.0 及以上）
+
+1. 打开[最新版本](https://github.com/kxhhsn/tianji/releases/latest)，在页面下方「Assets」里点 `tianji-版本号.apk` 下载。
+2. 打开下载的文件安装。应用没有上架商店，手机会提示「未知来源」，按提示允许这一次安装即可。
+3. 以后升级直接覆盖安装，档案会保留。
+
+请只从本页面下载。每个版本的说明里都有安装包的 SHA-256，想核对的话可以对一下。
+
+**iPhone、电脑**：用网页版，在 Safari 里还能「添加到主屏幕」像 App 一样打开。目前没有官方网址，需要自己部署：它是一个静态网站，
+不需要服务器程序，放到 Cloudflare Pages 之类的免费托管上就行，步骤见 [docs/DEPLOY.md](docs/DEPLOY.md)。
 
 ## 功能
 
@@ -20,7 +37,7 @@
 - **档案备份**：「我的 → 复制备份码」把全部档案变成一段文字，换手机、换浏览器时粘贴恢复。
 - **7 种界面语言**：简体中文、繁體中文、English、Français、Español、Русский、العربية（从右往左）。中文界面的命理解读是中文，其他语言界面是英文。
 
-## 快速开始
+## 从源码运行
 
 需要 Node 22（见 `.nvmrc`）。
 
@@ -28,7 +45,7 @@
 npm ci               # 安装依赖（npm workspaces）
 npm run web          # 在浏览器里开发网页版
 npm run app          # 启动 Expo 开发服务器
-npm test             # 核心算法与内容测试
+npm test             # 核心算法、解读内容和 AI 请求的测试
 npm run typecheck    # 类型检查
 npm run lint         # 代码检查
 npm run build:web    # 导出网页版到 apps/app/dist
@@ -53,6 +70,9 @@ npm run build:apk    # 构建 Android APK（产物在 dist/）
 | `scripts/` | APK 构建、网页预览、城市与时区数据生成 |
 | `deploy/` | Nginx 配置、局域网测试服务器 |
 | `docs/` | 部署、数据、多语言、安卓实测说明 |
+| `licenses/` | 第三方数据与字体的许可证 |
+
+代码里的 `mim`（安卓包名 `com.mim.bazi`、`@mim/*` 等）是项目早期的代号，和「天机 / tianji」是同一个东西。
 
 开发约定和踩过的坑见 [AGENTS.md](AGENTS.md)，参与贡献见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
@@ -66,7 +86,12 @@ npm run build:apk    # 构建 Android APK（产物在 dist/）
 - [lunar-typescript](https://github.com/6tail/lunar-typescript)：农历、干支与节气
 - [iztro](https://github.com/SylarLong/iztro)：紫微斗数排盘
 - [Expo](https://expo.dev) / React Native
-- [Noto Serif SC](https://github.com/notofonts/noto-cjk)：网页版标题字体（SIL Open Font License 1.1）
+- [GeoNames](https://www.geonames.org)（CC BY 4.0）：海外城市坐标；IANA 时区数据库：历史时区与夏令时
+- [OpenCC](https://github.com/BYVoid/OpenCC)（Apache-2.0）：简繁转换词表
+- [Unicode Unihan](https://www.unicode.org/charts/unihan.html)：汉字笔画
+- [Noto Serif SC](https://github.com/notofonts/noto-cjk)（SIL Open Font License 1.1）：网页版标题字体
+
+许可证全文和改动说明见 [licenses/](licenses/README.md)。
 
 ## 免责声明
 
@@ -85,4 +110,8 @@ All calculations run on the device: true solar time, worldwide birthplaces with 
 It covers BaZi readings, luck cycles, daily fortune, the almanac, compatibility, Zi Wei Dou Shu and more,
 and can optionally use an AI provider with your own API key.
 The UI is available in 7 languages; readings are in Chinese or English.
-See the commands above to get started. Licensed under MIT. For entertainment and cultural reference only.
+
+**Android**: download the APK from the [latest release](https://github.com/kxhhsn/tianji/releases/latest).
+**iPhone and desktop**: use the web version, a static site you can host anywhere (see [docs/DEPLOY.md](docs/DEPLOY.md)).
+
+See the commands above to build from source. Licensed under MIT. For entertainment and cultural reference only.

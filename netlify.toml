@@ -6,6 +6,22 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# 脚本、图片、字体找不到时返回 404，不能换成 index.html：浏览器会把网页当成脚本缓存一整年
+[[redirects]]
+  from = "/_expo/*"
+  to = "/_expo/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/assets/*"
+  to = "/assets/404.html"
+  status = 404
+
+[[redirects]]
+  from = "/fonts/*"
+  to = "/fonts/404.html"
+  status = 404
+
 # 单页应用：没有对应文件的地址都返回 index.html（真实文件优先，不会覆盖脚本和图片）
 [[redirects]]
   from = "/*"

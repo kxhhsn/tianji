@@ -1,6 +1,6 @@
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { currentLocale, formatDate, t as translateGlobal, useT } from '@/lib/i18n';
+import { useFormat, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
 import type { Profile } from '@/store/profiles';
 import { router } from 'expo-router';
@@ -12,17 +12,6 @@ import { CheckSymbol, PlusSymbol } from './Icons';
 import { LevelSeal } from './LevelSeal';
 import { ListRow } from './ListRow';
 import { Sheet } from './Sheet';
-
-export function formatProfileMeta(p: Profile): string {
-  const g = p.input.gender === 'male' ? translateGlobal('common.maleTitle') : translateGlobal('common.femaleTitle');
-  const cal = p.input.calendar === 'lunar' ? translateGlobal('common.lunar') : translateGlobal('common.solar');
-  const dateStr =
-    p.input.calendar === 'solar'
-      ? formatDate(currentLocale(), p.input.year, p.input.month, p.input.day)
-      : `${p.input.year}-${String(p.input.month).padStart(2, '0')}-${String(p.input.day).padStart(2, '0')}`;
-  const unknownPart = p.input.timeUnknown ? ` · ${translateGlobal('common.timeUnknown')}` : '';
-  return `${g} · ${cal} ${dateStr}${unknownPart}`;
-}
 
 export function ProfileAvatarSeal({
   name,
@@ -89,6 +78,16 @@ export function ProfilePickerSheet({
 }) {
   const { colors } = useTheme();
   const t = useT();
+  const f = useFormat();
+
+  const profileMeta = (p: Profile): string => {
+    const parts = [
+      p.input.gender === 'male' ? t('common.maleTitle') : t('common.femaleTitle'),
+      f.birthDate(p.input),
+      ...(p.input.timeUnknown ? [t('common.timeUnknown')] : []),
+    ];
+    return parts.join(' · ');
+  };
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title ?? t('profilePicker.title')} subtitle={subtitle}>
@@ -118,7 +117,7 @@ export function ProfilePickerSheet({
               title={p.input.name?.trim() || t('common.unnamed')}
               titleColor={selected ? colors.tint : undefined}
               titleAccessory={isSelf ? <LevelSeal text={t('common.me')} tone="tint" size="xs" /> : undefined}
-              subtitle={disabled ? t('profilePicker.selectedOnOther') : formatProfileMeta(p)}
+              subtitle={disabled ? t('profilePicker.selectedOnOther') : profileMeta(p)}
               disabled={disabled}
               right={selected ? <CheckSymbol size={18} color={colors.tint} /> : undefined}
               showSeparator={idx < profiles.length - 1}

@@ -224,11 +224,15 @@ function daySegments(from: number, to: number, opts: Opts, sect: 1 | 2): Segment
       segs.push({ from: a, to: b, key: [...ymA, dayPillar], at: noon });
       continue;
     }
-    // 当天交节：找交节的钟表时刻
-    const instB = resolveBirthTime(fromMs(b), { ...opts, useTrueSolarTime: false });
-    const jie = nearestJie(instB.instant.utcMs).prev;
-    const jieClock = toMs(instantToClock(jie.utcMs, instB.system, opts.autoDst));
-    const cut = Math.min(Math.max(Math.ceil(jieClock / MS_MIN) * MS_MIN, a + MS_MIN), b);
+    // 当天交节：二分找出年月柱变化的第一分钟。直接用排盘的算法找，不用交节时刻取整：
+    // 交节精确到秒（如 16:27:09），取整会把还没交节的 16:27 错划到后一段
+    let before = a;
+    let cut = b;
+    while (cut - before > MS_MIN) {
+      const mid = midpoint(before, cut);
+      if (same(ymAt(mid), ymA)) before = mid;
+      else cut = mid;
+    }
     segs.push({ from: a, to: cut - MS_MIN, key: [...ymA, dayPillar], at: midpoint(a, cut - MS_MIN) });
     segs.push({ from: cut, to: b, key: [...ymB, dayPillar], at: midpoint(cut, b) });
   }
@@ -453,14 +457,16 @@ function transitionNotes(segs: Segment[], opts: Opts, precision: 'hour' | 'day')
     if (a[1] !== b[1] || a[0] !== b[0]) {
       const inst = resolveBirthTime(at, { ...opts, useTrueSolarTime: false });
       const jie = nearestJie(inst.instant.utcMs + MS_MIN).prev;
+      // 写真正的交节时刻；分段从交节后的第一个整分钟开始，会晚不到 1 分钟
+      const jieAt = instantToClock(jie.utcMs, inst.system, opts.autoDst);
       if (isEn()) {
         const what = [a[0] !== b[0] ? `year pillar ${ganZhiEn(a[0])} → ${ganZhiEn(b[0])}` : '', a[1] !== b[1] ? `month pillar ${ganZhiEn(a[1])} → ${ganZhiEn(b[1])}` : '']
           .filter(Boolean)
           .join(', ');
-        notes.push(`${md(at)} ${hm(at)}: "${JIE_QI_EN[jie.name] ?? jie.name}" begins: ${what}`);
+        notes.push(`${md(jieAt)} ${hm(jieAt)}: "${JIE_QI_EN[jie.name] ?? jie.name}" begins: ${what}`);
       } else {
         const what = [a[0] !== b[0] ? `年柱 ${a[0]} → ${b[0]}` : '', a[1] !== b[1] ? `月柱 ${a[1]} → ${b[1]}` : ''].filter(Boolean).join('，');
-        notes.push(`${md(at)} ${hm(at)} 交「${jie.name}」：${what}`);
+        notes.push(`${md(jieAt)} ${hm(jieAt)} 交「${jie.name}」：${what}`);
       }
     }
     if (precision === 'hour' && a[2] !== b[2]) {
@@ -537,6 +543,7 @@ function buildTable(cands: BirthCandidate[], precision: 'hour' | 'day'): Candida
 /**
  * 某档案当天的「推算时辰」范围：整天按时辰列举（不知道时辰的档案用）。
  * 也可以直接用 chart.notices 里的 range。
+ * 时辰不详的档案没有真太阳时可言（存的是 false），不能带过来当成「用户关掉了真太阳时」。
  */
 export function wholeDayRange(input: BirthInput): BirthRangeInput {
   const clock = toSolarWallTime(input);
@@ -545,7 +552,7 @@ export function wholeDayRange(input: BirthInput): BirthRangeInput {
     gender: input.gender,
     ...(input.name ? { name: input.name } : {}),
     ...(input.location ? { location: input.location } : {}),
-    ...(input.useTrueSolarTime !== undefined ? { useTrueSolarTime: input.useTrueSolarTime } : {}),
+    ...(input.useTrueSolarTime !== undefined && !input.timeUnknown ? { useTrueSolarTime: input.useTrueSolarTime } : {}),
     ...(input.autoDst !== undefined ? { autoDst: input.autoDst } : {}),
     ...(input.ziHourMode ? { ziHourMode: input.ziHourMode } : {}),
     from: { ...day, hour: 0, minute: 0 },

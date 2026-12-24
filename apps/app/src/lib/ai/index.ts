@@ -13,6 +13,7 @@ import { Platform } from 'react-native';
 
 import { useChart, useProfile } from '@/lib/bazi';
 import { t, useLocale, useT, type AppLocale } from '@/lib/i18n';
+import { useToday } from '@/lib/today';
 import { useAiCacheStore, useAiSettingsStore, type AiTextRecord, type ChatTurn } from '@/store/ai';
 import { useProfilesStore } from '@/store/profiles';
 
@@ -479,15 +480,15 @@ export function useAiReading(profileId: string | undefined): AiTextResult {
   const profile = useProfile(profileId);
   const chart = useChart(profileId);
   const { locale } = useLocale();
-  const year = new Date().getFullYear();
+  const year = useToday().getFullYear();
   const hash = profile ? hashInput(profile.input) : '';
   const base = profile ? `${profile.id}:${hash}:v${PROMPT_VERSION}` : undefined;
   const key = base ? `${base}:y${year}${langSuffix(locale)}` : undefined;
   const legacyKey = base ? `${base}${langSuffix(locale)}` : undefined;
   const cached = useAiCacheStore((s) => {
     if (!key || !legacyKey) return undefined;
-    const legacy = s.readings[legacyKey];
-    return s.readings[key] ?? (legacy && new Date(legacy.createdAt).getFullYear() === year ? legacy : undefined);
+    const legacy = usable(s.readings[legacyKey]);
+    return usable(s.readings[key]) ?? (legacy && new Date(legacy.createdAt).getFullYear() === year ? legacy : undefined);
   });
   const saveReading = useAiCacheStore((s) => s.saveReading);
   const save = useCallback(
@@ -509,16 +510,18 @@ export function useAiReading(profileId: string | undefined): AiTextResult {
 export function useAiLotReading(profileId: string | undefined, date?: Date): AiTextResult {
   const profile = useProfile(profileId);
   const chart = useChart(profileId);
-  const day = (date ?? new Date()).toDateString();
+  const today = useToday();
+  const day = date ?? today;
+  const dayKey = day.toDateString();
   const lot = useMemo(
-    () => (chart?.status === 'ok' ? drawDailyLot(chart.chart, date ?? new Date()) : undefined),
+    () => (chart?.status === 'ok' ? drawDailyLot(chart.chart, day) : undefined),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [chart, day],
+    [chart, dayKey],
   );
   const { locale } = useLocale();
   const hash = profile ? hashInput(profile.input) : '';
   const key = profile && lot ? `${profile.id}:${lot.date}:${hash}:v${PROMPT_VERSION}${langSuffix(locale)}` : undefined;
-  const cached = useAiCacheStore((s) => (key ? s.lots[key] : undefined));
+  const cached = useAiCacheStore((s) => (key ? usable(s.lots[key]) : undefined));
   const saveLot = useAiCacheStore((s) => s.saveLot);
   const save = useCallback(
     (k: string, rec: AiTextRecord) => {
@@ -556,7 +559,9 @@ const CHAT_HISTORY_LIMIT = 20;
 export function useAiChat(profileId: string | undefined): AiChat {
   const status = useAiStatus();
   const chart = useChart(profileId);
-  const turns = useAiCacheStore((s) => (profileId ? s.chats[profileId] : undefined)) ?? EMPTY_TURNS;
+  const saved = useAiCacheStore((s) => (profileId ? s.chats[profileId] : undefined)) ?? EMPTY_TURNS;
+  // 同 usable()：以前存下的空回答不显示，也不能当历史发给平台（有的平台遇到空消息会报错）
+  const turns = useMemo(() => saved.filter((x) => x.content.trim()), [saved]);
   const appendChat = useAiCacheStore((s) => s.appendChat);
   const clearChat = useAiCacheStore((s) => s.clearChat);
   const key = profileId ? `chat:${profileId}` : undefined;
@@ -627,6 +632,9 @@ export function useAiChat(profileId: string | undefined): AiChat {
 }
 
 const EMPTY_TURNS: ChatTurn[] = [];
+
+/** 1.5.3 之前，平台返回空内容时也会存成一条记录：当作没有生成过，让用户可以重新生成 */
+const usable = (r: AiTextRecord | undefined) => (r?.text.trim() ? r : undefined);
 
 function newId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;

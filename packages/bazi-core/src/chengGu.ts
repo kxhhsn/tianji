@@ -3,8 +3,8 @@
  * 再查对应的称骨歌。属于民俗趣味算法，不看八字全局。
  * 重量表已与公开资料核对（k366 称骨表）。
  */
-import { Solar } from 'lunar-typescript';
 import type { BaziChart, ChengGuResult, Luck } from './types';
+import { lunarBirthday } from './lunarCalendar';
 import { L, isEn } from './lang';
 import { SONGS_EN } from './en/lot';
 import { LUNAR_MONTH_EN, ZHI_EN, ganZhiEn, ordinal } from './en/terms';
@@ -103,16 +103,13 @@ export function weightText(qian: number): string {
 const MONTH_NAME = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
 
 /**
- * 称骨算命：按排盘实际所用时间（已含真太阳时/夏令时校正）的农历生日计算。
+ * 称骨算命：按排盘实际所用时间（已含真太阳时/夏令时校正）的农历生日计算，23 点多出生的按所选子时规则归日。
  * 需要时辰：时辰不详（三柱排盘）时返回 null。
  */
 export function computeChengGu(chart: BaziChart): ChengGuResult | null {
   const hourPillar = chart.pillars[3];
   if (chart.timeUnknown || !hourPillar) return null;
-  const [datePart, timePart] = chart.solarText.split(' ');
-  const [y, m, d] = datePart.split('-').map(Number);
-  const [hh, mm] = timePart.split(':').map(Number);
-  const lunar = Solar.fromYmdHms(y, m, d, hh, mm, 0).getLunar();
+  const lunar = lunarBirthday(chart);
 
   const yearGz = lunar.getYearInGanZhi();
   const lunarMonth = Math.abs(lunar.getMonth());

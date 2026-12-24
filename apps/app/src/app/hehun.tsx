@@ -40,8 +40,7 @@ function useProfileSummary(p: Profile | undefined): {
       ? res.chart.pillars.map((x) => f.termWith(x.ganZhi)).join(isChinese ? ' ' : ' · ') +
         (res.chart.timeUnknown ? ' ?' : '')
       : '';
-  const calPrefix = p.input.calendar === 'lunar' ? t('common.lunar') : t('common.solar');
-  const dateBase = `${calPrefix} ${f.date(p.input.year, p.input.month, p.input.day)}`;
+  const dateBase = f.birthDate(p.input);
   return {
     title: p.input.name?.trim() || t('common.unnamed'),
     gender: p.input.gender === 'male' ? t('common.maleFull') : t('common.femaleFull'),
@@ -56,8 +55,9 @@ export default function HeHunScreen() {
   const t = useT();
   const f = useFormat();
   const { isChinese } = useLocale();
-  const { a: aParam } = useLocalSearchParams<{ a?: string }>();
+  const { a: aParam, b: bParam } = useLocalSearchParams<{ a?: string; b?: string }>();
   const normalizedAParam = Array.isArray(aParam) ? aParam[0] : aParam;
+  const normalizedBParam = Array.isArray(bParam) ? bParam[0] : bParam;
   const hydrated = useProfilesHydrated();
   const profiles = useProfiles();
   const selfProfile = useSelfProfile();
@@ -69,8 +69,7 @@ export default function HeHunScreen() {
         ? res.chart.pillars.map((x) => f.termWith(x.ganZhi)).join(isChinese ? ' ' : ' · ') +
           (res.chart.timeUnknown ? ' ?' : '')
         : '';
-    const calPrefix = p.input.calendar === 'lunar' ? t('common.lunar') : t('common.solar');
-    const dateBase = `${calPrefix} ${f.date(p.input.year, p.input.month, p.input.day)}`;
+    const dateBase = f.birthDate(p.input);
     return {
       title: p.input.name?.trim() || t('common.unnamed'),
       gender: p.input.gender === 'male' ? t('common.maleFull') : t('common.femaleFull'),
@@ -79,18 +78,17 @@ export default function HeHunScreen() {
     };
   };
 
-  // aChoice / bChoice 为 undefined 表示用户还没主动选过（甲方默认路由参数 a 或"我"，乙方若恰好剩 1 人则自动预选）；null 表示主动清空
+  // aChoice / bChoice 为 undefined 表示用户还没主动选过（甲方默认路由参数 a 或"我"，乙方默认路由参数 b，
+  // 没有 b 时若恰好剩 1 人则自动预选）；null 表示主动清空
   const [aChoice, setAId] = useState<string | null | undefined>(normalizedAParam);
-  const [prevAParam, setPrevAParam] = useState<string | undefined>(normalizedAParam);
-  const [bChoice, setBId] = useState<string | null | undefined>(undefined);
-  if (normalizedAParam !== prevAParam) {
-    setPrevAParam(normalizedAParam);
-    if (normalizedAParam) {
-      setAId(normalizedAParam);
-      if (bChoice === normalizedAParam) {
-        setBId(undefined);
-      }
-    }
+  const [bChoice, setBId] = useState<string | null | undefined>(normalizedBParam || undefined);
+  const paramKey = `${normalizedAParam ?? ''}|${normalizedBParam ?? ''}`;
+  const [prevParamKey, setPrevParamKey] = useState(paramKey);
+  if (paramKey !== prevParamKey) {
+    setPrevParamKey(paramKey);
+    if (normalizedAParam) setAId(normalizedAParam);
+    if (normalizedBParam) setBId(normalizedBParam);
+    else if (normalizedAParam && bChoice === normalizedAParam) setBId(undefined);
   }
   const [pickingSlot, setPickingSlot] = useState<'a' | 'b' | null>(null);
 

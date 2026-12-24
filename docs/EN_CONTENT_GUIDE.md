@@ -1,53 +1,44 @@
-# English content guide (命理内容英文化)
+# English content guide (命理内容英文写法)
 
-The app 天机 (English name **Tianji**) computes BaZi (Four Pillars) charts. Its core library
-`packages/bazi-core` generates all reading text in Chinese. We are adding an **English content
-mode**: the same functions return English text when the content language is `'en'`.
+The core library `packages/bazi-core` produces every reading in Chinese and in English.
+Chinese UI languages show the Chinese text; all other UI languages show the English text.
 
-Architecture (owned by Claude):
+## Where things live
 
-- `src/lang.ts` — `setContentLang('zh' | 'en')`, `contentLang()`, `L(zh, en)`.
-- `src/en/terms.ts` — **the naming standard** for every BaZi term. Always use these names.
-- `src/en/*.ts` — English versions of the big static text tables. Typed stubs exist; each table's
-  doc comment says which Chinese table it mirrors.
-- Template sentences (strings built with `${...}`) are translated by Claude inside each module.
-- `test/en.test.ts` checks every English table is complete (same keys as the Chinese table) and
-  contains no Chinese characters. `test/zhSnapshot.test.ts` guarantees Chinese output never changes.
+- `src/lang.ts`: `setContentLang('zh' | 'en')`, `withContentLang()`, and `L(zh, en)`, which picks the text for the current language.
+- `src/en/terms.ts`: **the naming standard** for every BaZi term. Always use these names.
+- `src/en/*.ts`: English versions of the large static text tables. Each table's comment says which Chinese table it mirrors.
+- Sentences built from templates (`${...}`) are written side by side in the module itself: `L('中文…', 'English…')`.
+- `test/en.test.ts` checks that every English table has the same keys as the Chinese one and that no Chinese characters leak into English output.
+  `test/zhSnapshot.test.ts` guards the Chinese output.
 
-## Rules for translators
+When you add or change a piece of content, write both languages and add new functions to `test/corpus.ts` so the checks cover them.
 
-1. **Edit only the files you are assigned.** Do not modify Chinese tables, modules, tests or types.
-   Replace each `{} as never; // TODO` / `[]; // TODO` stub with the full table.
-2. **Keys stay exactly as in the Chinese table** (Chinese keys like `甲`, `正官`, `魁罡` are fine as keys).
-   Values must contain **no Chinese characters** at all.
-3. **Terminology** — use `src/en/terms.ts`:
-   - Stems/branches: toneless pinyin — Jia, Yi, Bing … ; Zi, Chou, Yin …; a stem-branch pair is `Jia-Zi`.
-   - A Day Master is written stem + element: "Ding Fire", "Geng Metal".
-   - Elements capitalized: Wood, Fire, Earth, Metal, Water. Yin / Yang capitalized.
+## Rules
+
+1. **Keys stay in Chinese** (`甲`, `正官`, `魁罡`): they are identifiers used by the logic. Values contain **no Chinese characters** at all.
+2. **Terminology** (from `src/en/terms.ts`):
+   - Stems and branches: toneless pinyin (Jia, Yi, Bing …; Zi, Chou, Yin …). A stem-branch pair is `Jia-Zi`.
+   - A Day Master is stem + element: "Ding Fire", "Geng Metal".
+   - Elements are capitalized: Wood, Fire, Earth, Metal, Water. So are Yin and Yang.
    - Ten Gods: Companion, Rob Wealth, Eating God, Hurting Officer, Indirect Wealth, Direct Wealth,
      Seven Killings, Direct Officer, Indirect Resource, Direct Resource.
    - Groups: Peers (比劫), Output (食伤), Wealth stars (财星), Power stars (官杀), Resource stars (印星).
    - Symbolic stars (神煞), Nayin, life stages, structures (格局): the names in `terms.ts`.
    - Zodiac animals: Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster, Dog, Pig.
-4. **Two registers**:
+3. **Two registers**:
    - *Professional* fields (`nature`, `description`, `paragraphs`, `*_TEXT`, `SHEN_SHA_DESC`, glossary):
      concise, may use BaZi terms with the standard names.
-   - *Plain* fields (anything named `plain`, `who`, `good`, `watch`, `*_PLAIN`, `life`, `jiTip`, `motto`):
+   - *Plain* fields (`plain`, `who`, `good`, `watch`, `*_PLAIN`, `life`, `jiTip`, `motto`):
      warm, everyday English, second person ("you"), no jargon (or explain it in a few words).
-5. **Faithful meaning, natural English.** Do not add predictions or drop caveats. Keep hedges
-   ("traditionally", "tends to", "for reference only"). Keep medical/legal disclaimers.
+4. **Faithful meaning, natural English.** Do not add predictions or drop caveats. Keep hedges
+   ("traditionally", "tends to", "for reference only") and the medical and legal disclaimers.
    Modern, respectful tone; never fatalistic. American spelling.
-6. **Length**: roughly as long as the Chinese meaning needs — don't pad. Tags/keywords: 1–3 words,
-   sentence case ("Independent", "Strong will").
-7. **Punctuation**: English punctuation only (no `、，。「」`). Lists use commas / "and".
-   Quote with "double quotes" inside text if needed. In TypeScript, use double-quoted string literals
-   or template literals for values that contain apostrophes (e.g. "you're").
-8. **Poems**: translate as short verse lines (loose rhyme welcome, ≤ 45 characters per line), keeping
-   the imagery. For the 称骨 songs (`SONGS_EN.poem`) put the four lines in one string separated by `\n`.
-9. **Gender-specific text** (e.g. `loveMale` / `loveFemale`, `male ? … : …`): keep the same distinction.
-10. When done, run from the repo root:
-    ```
-    npx tsc --noEmit -p packages/bazi-core
-    npx vitest run --root packages/bazi-core test/en.test.ts -t "<your test name>"
-    ```
-    Your table tests must pass. (The `corpus` test and other people's tables will still fail — that's expected.)
+5. **Length**: as long as the meaning needs, no padding. Tags and keywords: 1–3 words, sentence case ("Independent", "Strong will").
+6. **Punctuation**: English punctuation only (no `、，。「」`). In TypeScript, use double-quoted strings or
+   template literals for text that contains apostrophes ("you're").
+7. **Poems**: short verse lines (loose rhyme welcome, up to 45 characters per line), keeping the imagery.
+   For the 称骨 songs (`SONGS_EN.poem`), put the four lines in one string separated by `\n`.
+8. **Gender-specific text** (`loveMale` / `loveFemale`, `male ? … : …`): keep the same distinction.
+
+Run `npm test` and `npm run typecheck` when you are done.

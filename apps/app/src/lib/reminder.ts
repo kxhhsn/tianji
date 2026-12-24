@@ -7,7 +7,7 @@
  *
  * UI 用法：
  *   const r = useReminderSettings();
- *   r.supported      // Web 为 false，显示「仅手机 App 支持」
+ *   r.supported      // Web 为 false，显示「仅安卓 App 支持」
  *   r.enabled / r.hour / r.minute / r.profileId
  *   await r.setEnabled(true)  // 会申请通知权限；返回 { ok: false, message } 表示被拒绝
  *   r.setTime(8, 30); r.setProfileId(id)

@@ -14,6 +14,7 @@ import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
 import { useMonthFortune, useProfile, type CalendarDay } from '@/lib/bazi';
 import { useFormat, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import { useProfilesHydrated } from '@/store/profiles';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
@@ -21,8 +22,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 const WEEKDAY_INDICES = [0, 1, 2, 3, 4, 5, 6] as const;
 
-function todayKey(): string {
-  const d = new Date();
+function dateKey(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -50,12 +50,12 @@ export default function CalendarScreen() {
     return parts.length === 3 ? f.monthDay(Number(parts[1]), Number(parts[2])) : dateStr;
   };
 
-  const now = new Date();
+  const now = useToday();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
 
   const monthData = useMonthFortune(id, year, month);
-  const todayStr = todayKey();
+  const todayStr = dateKey(now);
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
 
   const changeMonth = (delta: number) => {

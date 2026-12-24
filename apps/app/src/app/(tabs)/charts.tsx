@@ -44,16 +44,9 @@ export default function ChartsScreen() {
   const otherProfiles = profiles.filter((p) => p.id !== selfId);
 
   const formatBirthBrief = (p: Profile): string => {
-    const { calendar, year, month, day, isLeapMonth, hour, minute, timeUnknown } = p.input;
-    const cal =
-      calendar === 'lunar'
-        ? isLeapMonth
-          ? t('common.lunarLeapPrefix')
-          : `${t('common.lunar')} `
-        : `${t('common.solar')} `;
-    const dateStr = f.date(year, month, day);
-    if (timeUnknown) return `${cal}${dateStr} · ${t('common.timeUnknown')}`;
-    return `${cal}${dateStr} ${f.time(hour, minute)}`;
+    const { hour, minute, timeUnknown } = p.input;
+    const date = f.birthDate(p.input);
+    return timeUnknown ? `${date} · ${t('common.timeUnknown')}` : `${date} ${f.time(hour, minute)}`;
   };
 
   const renderProfileRow = (p: Profile, isSelf: boolean, isLast: boolean) => {

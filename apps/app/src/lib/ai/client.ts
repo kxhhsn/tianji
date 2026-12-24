@@ -43,7 +43,8 @@ export interface StreamChatOptions {
 export class AiError extends Error {
   constructor(
     message: string,
-    public readonly kind: 'auth' | 'quota' | 'rate' | 'model' | 'network' | 'config' | 'aborted' | 'server',
+    /** empty：平台正常响应了，但没有正文（思考用完额度、被内容审核拦下等） */
+    public readonly kind: 'auth' | 'quota' | 'rate' | 'model' | 'network' | 'config' | 'aborted' | 'server' | 'empty',
     public readonly status?: number,
   ) {
     super(message);
@@ -67,14 +68,21 @@ function resolveProvider(config: AiConfig): { provider: AiProvider; baseURL: str
   return { provider, baseURL };
 }
 
-/** 本机、局域网、单段主机名、.local 等地址（不经过公网） */
+/**
+ * 本机、局域网、单段主机名、.local 等地址（不经过公网）。
+ * 带 Key 的明文请求只放行这些地址，所以宁可错拦、不能放错，只认「协议://主机[:端口]/…」这种规矩写法：
+ *  - http://localhost:80@evil.com：@ 前面是用户名密码，真正连的是 evil.com；反斜杠、百分号、全角句号同理
+ *  - 134744072、0x08080808、010.8.8.8：数字写法会被解析成公网 IP（都是 8.8.8.8）
+ */
 export function isLocalNetworkURL(url: string): boolean {
-  const host = url.match(/^[a-z]+:\/\/(\[[^\]]+\]|[^/:?#]+)/i)?.[1]?.toLowerCase().replace(/^\[|\]$/g, '');
-  if (!host) return false;
-  if (host === 'localhost' || host.endsWith('.localhost') || host === '::1') return true;
-  if (/\.(local|lan|home\.arpa|internal)$/.test(host) || (!host.includes('.') && !host.includes(':'))) return true;
-  if (/^(fc|fd)[0-9a-f]{2}:/.test(host) || host.startsWith('fe80:')) return true;
-  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  const authority = url.trim().toLowerCase().match(/^https?:\/\/(?:\[([0-9a-f:.]+)\]|([a-z0-9_.-]+))(?::\d+)?(?:[/?#]|$)/);
+  if (!authority) return false;
+  const [, ipv6, host] = authority;
+  if (ipv6) return ipv6 === '::1' || /^f[cd][0-9a-f]{2}:/.test(ipv6) || ipv6.startsWith('fe80:');
+  if (host === 'localhost' || /\.(localhost|local|lan|home\.arpa|internal)$/.test(host)) return true;
+  // 单段主机名（如 http://mypc:11434）；纯数字和 0x 开头的是 IP 的另一种写法
+  if (!host.includes('.')) return !/^(\d+|0x[0-9a-f]*)$/.test(host);
+  const m = host.match(/^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$/);
   if (!m) return false;
   const [a, b] = [Number(m[1]), Number(m[2])];
   return (
@@ -136,6 +144,9 @@ function wrapNetworkError(e: unknown, signal?: AbortSignal, providerId?: string)
 
 // ───────────────────────── OpenAI 兼容 ─────────────────────────
 
+/** 普通 JSON 回复最多攒这么多字符（填错地址时可能返回一整个网页，不用都读进来） */
+const MAX_PLAIN_REPLY = 400_000;
+
 async function streamOpenAI(opts: StreamChatOptions, baseURL: string): Promise<string> {
   const { config, messages, signal, onDelta, onReasoning } = opts;
   const fetchImpl = opts.fetchImpl ?? defaultFetch;
@@ -165,40 +176,75 @@ async function streamOpenAI(opts: StreamChatOptions, baseURL: string): Promise<s
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  /** 不带 data: 前缀的内容：有的中转接口不理会 stream 参数，直接返回一整段普通 JSON */
+  let plain = '';
   let full = '';
+  /** 收到过格式正常的回复（哪怕没有正文） */
+  let answered = false;
+  let finishReason = '';
+
+  const onData = (data: string) => {
+    let json: any;
+    try {
+      json = JSON.parse(data);
+    } catch {
+      return;
+    }
+    if (json?.error) throw friendlyError(json.error.code === 'insufficient_quota' ? 402 : 400, data, config.model, config.providerId);
+    if (!Array.isArray(json?.choices)) return;
+    answered = true;
+    const choice = json.choices[0];
+    if (!choice) return;
+    if (choice.finish_reason) finishReason = choice.finish_reason;
+    const delta = choice.delta ?? choice.message;
+    const reasoning = delta?.reasoning_content ?? delta?.reasoning;
+    if (reasoning && onReasoning) onReasoning(reasoning);
+    if (delta?.content) {
+      full += delta.content;
+      onDelta(delta.content);
+    }
+  };
+  const onLine = (raw: string) => {
+    const line = raw.trim();
+    if (line.startsWith('data:')) {
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') answered = true;
+      else if (data) onData(data);
+    } else if (line && !answered && !/^(:|event:|id:|retry:)/.test(line) && plain.length < MAX_PLAIN_REPLY) {
+      plain += `${line}\n`;
+    }
+  };
+
   try {
     for (;;) {
       const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
       let nl: number;
       while ((nl = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, nl).trim();
+        const line = buffer.slice(0, nl);
         buffer = buffer.slice(nl + 1);
-        if (!line.startsWith('data:')) continue;
-        const data = line.slice(5).trim();
-        if (!data || data === '[DONE]') continue;
-        let json: any;
-        try {
-          json = JSON.parse(data);
-        } catch {
-          continue;
-        }
-        if (json.error) throw friendlyError(json.error.code === 'insufficient_quota' ? 402 : 400, data, config.model, config.providerId);
-        const delta = json.choices?.[0]?.delta;
-        if (!delta) continue;
-        const reasoning = delta.reasoning_content ?? delta.reasoning;
-        if (reasoning && onReasoning) onReasoning(reasoning);
-        if (delta.content) {
-          full += delta.content;
-          onDelta(delta.content);
-        }
+        onLine(line);
       }
+      if (done) break;
     }
+    onLine(buffer); // 最后一行可能没有换行符
+    if (!answered && plain) onData(plain);
   } catch (e) {
     throw wrapNetworkError(e, signal, config.providerId);
   }
+  if (!answered) throw new AiError(t('ai.err.badReply'), 'server');
+  if (!full.trim()) throw emptyReplyError(finishReason);
   return full;
+}
+
+/**
+ * 平台正常响应但没有正文。必须当成失败：空内容一旦写进缓存，
+ * 详批卡片就一直空白，问命里会多出一个空气泡（之后带着它继续问，有的平台会直接报错）。
+ */
+function emptyReplyError(finishReason: string): AiError {
+  if (/length|max_tokens/i.test(finishReason)) return new AiError(t('ai.err.emptyLength'), 'empty');
+  if (/filter|sensitive|refusal|safety/i.test(finishReason)) return new AiError(t('ai.err.refusal'), 'empty');
+  return new AiError(t('ai.err.empty'), 'empty');
 }
 
 async function listModelsOpenAI(config: AiConfig, baseURL: string, fetchImpl: FetchLike): Promise<string[]> {
@@ -261,9 +307,7 @@ async function streamAnthropic(opts: StreamChatOptions, baseURL: string): Promis
       }
     }
     const final = await stream.finalMessage();
-    if (final.stop_reason === 'refusal' && !full) {
-      throw new AiError(t('ai.err.refusal'), 'server');
-    }
+    if (!full.trim()) throw emptyReplyError(final.stop_reason ?? '');
   } catch (e) {
     if (e instanceof AiError) throw e;
     if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
@@ -325,6 +369,8 @@ export async function testConnection(config: AiConfig): Promise<{ ok: true; repl
     });
     return { ok: true, reply: reply.trim().slice(0, 40), ms: Date.now() - t0 };
   } catch (e) {
+    // 思考型模型可能把这点额度全用来思考：地址、Key、模型都对，只是没写出正文，算连接成功
+    if (e instanceof AiError && e.kind === 'empty') return { ok: true, reply: '', ms: Date.now() - t0 };
     return { ok: false, error: e instanceof AiError ? e : wrapNetworkError(e, undefined, config.providerId) };
   }
 }

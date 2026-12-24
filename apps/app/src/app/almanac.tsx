@@ -19,6 +19,7 @@ import {
 } from '@/lib/bazi';
 import { useFormat, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -54,13 +55,15 @@ export default function AlmanacScreen() {
   const profiles = useProfiles();
   const activeProfile = selfProfile ?? profiles[0];
 
-  const today = useMemo(() => new Date(), []);
-  const todayStr = useMemo(() => formatDateStr(today), [today]);
-
-  const [year, setYear] = useState(() => today.getFullYear());
-  const [month, setMonth] = useState(() => today.getMonth() + 1);
+  const today = useToday();
+  // 没有主动选过日期时为 null：跟着「今天」走，过了零点自动换到新的一天
+  const [picked, setPicked] = useState<{ year: number; month: number; date: string } | null>(null);
   const [weekStartsOn, setWeekStartsOn] = useState<0 | 1>(1);
-  const [selectedDateStr, setSelectedDateStr] = useState<string>(todayStr);
+  const { year, month, date: selectedDateStr } = picked ?? {
+    year: today.getFullYear(),
+    month: today.getMonth() + 1,
+    date: formatDateStr(today),
+  };
 
   const calendar = useMonthCalendar(year, month, weekStartsOn);
   const selectedDate = useMemo(() => parseDateStr(selectedDateStr), [selectedDateStr]);
@@ -73,16 +76,10 @@ export default function AlmanacScreen() {
 
   const shiftMonth = (delta: number) => {
     const d = new Date(year, month - 1 + delta, 1);
-    setYear(d.getFullYear());
-    setMonth(d.getMonth() + 1);
-    setSelectedDateStr(formatDateStr(d));
+    setPicked({ year: d.getFullYear(), month: d.getMonth() + 1, date: formatDateStr(d) });
   };
 
-  const jumpToday = () => {
-    setYear(today.getFullYear());
-    setMonth(today.getMonth() + 1);
-    setSelectedDateStr(todayStr);
-  };
+  const jumpToday = () => setPicked(null);
 
   const weekHeaders = weekStartsOn === 1 ? WEEKDAYS_MON : WEEKDAYS_SUN;
 
@@ -159,12 +156,9 @@ export default function AlmanacScreen() {
               <Pressable
                 key={cell.date}
                 onPress={() => {
-                  setSelectedDateStr(cell.date);
-                  if (!cell.inMonth) {
-                    const d = parseDateStr(cell.date);
-                    setYear(d.getFullYear());
-                    setMonth(d.getMonth() + 1);
-                  }
+                  // 点到上月 / 下月补白的日子，月历跟着翻过去
+                  const d = parseDateStr(cell.date);
+                  setPicked({ year: d.getFullYear(), month: d.getMonth() + 1, date: cell.date });
                 }}
                 style={({ pressed }) => [
                   styles.dayCell,

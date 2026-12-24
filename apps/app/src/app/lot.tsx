@@ -19,8 +19,8 @@ import { useAiLotReading } from '@/lib/ai';
 import { useDailyLot, useProfiles, useSelfProfile } from '@/lib/bazi';
 import { useFormat, useLocale, useT, useTc } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { isLotDrawn, markLotDrawn } from '@/store/lotDraws';
 import { useProfilesHydrated } from '@/store/profiles';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -290,8 +290,9 @@ export default function LotScreen() {
   const dailyLot = useDailyLot(activeProfile?.id);
   const aiLot = useAiLotReading(activeProfile?.id);
 
-  const storageKey =
-    activeProfile && dailyLot ? `mim-ui-lot-${activeProfile.id}-${dailyLot.date}` : null;
+  const ownerId = activeProfile?.id;
+  const lotDate = dailyLot?.date;
+  const drawKey = ownerId && lotDate ? `${ownerId}-${lotDate}` : null;
 
   const [drawnMap, setDrawnMap] = useState<Record<string, boolean>>({});
   const [loadedKeys, setLoadedKeys] = useState<Record<string, boolean>>({});
@@ -299,23 +300,24 @@ export default function LotScreen() {
   const [risingStick, setRisingStick] = useState(false);
 
   useEffect(() => {
-    if (!storageKey) return;
+    if (!ownerId || !lotDate) return;
+    const key = `${ownerId}-${lotDate}`;
     let active = true;
-    void AsyncStorage.getItem(storageKey).then((val) => {
+    void isLotDrawn(ownerId, lotDate).then((drawn) => {
       if (!active) return;
-      setDrawnMap((prev) => ({ ...prev, [storageKey]: val === '1' }));
-      setLoadedKeys((prev) => ({ ...prev, [storageKey]: true }));
+      setDrawnMap((prev) => ({ ...prev, [key]: drawn }));
+      setLoadedKeys((prev) => ({ ...prev, [key]: true }));
     });
     return () => {
       active = false;
     };
-  }, [storageKey]);
+  }, [ownerId, lotDate]);
 
-  const isLoaded = storageKey ? Boolean(loadedKeys[storageKey]) : true;
-  const isDrawn = storageKey ? Boolean(drawnMap[storageKey]) : false;
+  const isLoaded = drawKey ? Boolean(loadedKeys[drawKey]) : true;
+  const isDrawn = drawKey ? Boolean(drawnMap[drawKey]) : false;
 
   const handleDraw = () => {
-    if (!storageKey || shaking || isDrawn) return;
+    if (!ownerId || !lotDate || !drawKey || shaking || isDrawn) return;
     setShaking(true);
 
     if (Platform.OS !== 'web') {
@@ -334,8 +336,8 @@ export default function LotScreen() {
 
     setTimeout(() => {
       setRisingStick(false);
-      setDrawnMap((prev) => ({ ...prev, [storageKey]: true }));
-      void AsyncStorage.setItem(storageKey, '1');
+      setDrawnMap((prev) => ({ ...prev, [drawKey]: true }));
+      void markLotDrawn(ownerId, lotDate);
     }, 1260);
   };
 

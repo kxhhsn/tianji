@@ -29,6 +29,7 @@ npm run preview:web    # 本地预览正式构建：http://localhost:8080（行�
 | `manifest.webmanifest`、`icons/` | 手机浏览器「添加到主屏幕」后像 App 一样打开（iPhone 用户只能用网页版，这个很有用） |
 | `fonts.js`、`fonts/` | 异步加载标题字体 Noto Serif SC（随网站部署，约 6 MB 分片，浏览器只下载用到的字；不访问 Google 等第三方） |
 | `robots.txt` | 允许搜索引擎收录 |
+| `_expo/404.html`、`assets/404.html`、`fonts/404.html` | 这三个目录里的文件找不到时返回 404，而不是 `index.html` |
 
 ## 2. 选托管平台
 
@@ -51,7 +52,7 @@ npm run preview:web    # 本地预览正式构建：http://localhost:8080（行�
 4. 部署后在 Custom domains 绑定自己的域名。
 
 注意：Cloudflare Pages 在网站根目录**没有** `404.html` 时会自动把未知地址交给 `index.html`，这正是单页应用需要的。
-**不要**加 `404.html`，也**不要**在 `_redirects` 里写 `/* /index.html 200`——Cloudflare 的重定向规则优先于真实文件，
+**不要**在根目录加 `404.html`（`_expo/`、`assets/`、`fonts/` 里的那三个要保留，作用见下面「发新版时」），也**不要**在 `_redirects` 里写 `/* /index.html 200`——Cloudflare 的重定向规则优先于真实文件，
 会把脚本文件也改写成 `index.html`，整站白屏。
 
 不想连仓库也可以直接上传：本地 `npm run build:web` 后，`npx wrangler pages deploy apps/app/dist`。
@@ -70,6 +71,7 @@ npm run preview:web    # 本地预览正式构建：http://localhost:8080（行�
 1. 域名完成 ICP 备案。
 2. 新建存储桶（公共读），把 `apps/app/dist` 里的**全部内容**（含 `_expo`、`assets` 文件夹）上传到桶根目录。
 3. 开启静态网站托管：默认首页 `index.html`；默认 404 页（错误文档）也填 `index.html`，错误文档的 HTTP 状态码选 **200**（单页应用靠它打开 `/chart/xxx` 这类地址）。
+   这种托管没法把脚本目录排除在外，所以发新版时先传 `_expo`、`assets`，最后传 `index.html`，旧脚本保留几天再删。
 4. 绑定 CDN 加速域名，开启 HTTPS 和 gzip / Brotli 压缩。
 5. 缓存规则：`/_expo/static/`、`/assets/`、`/fonts/` 目录缓存 1 年；`index.html` 不缓存（或 1 分钟），否则发新版后用户要等缓存过期。
 6. 响应头（CDN 控制台「HTTP 头」）照 `apps/app/public/_headers` 填，至少加 `X-Content-Type-Options`、`X-Frame-Options`、`Content-Security-Policy`。
@@ -115,7 +117,7 @@ ssh user@server 'cd ~/tianji && setsid nohup python3 serve-lan.py web 8080 > ser
 | DeepSeek、通义千问、Kimi、小米 MiMo（含 Token Plan）、百度千帆、MiniMax、硅基流动、OpenRouter、Claude、Gemini | 可以直连 |
 | OpenAI、豆包 | Key 正确时可用；Key 错误时平台的报错不带跨域头，网页只能提示「连接失败」（已在提示里说明） |
 | 智谱 GLM、腾讯混元、Ollama 云端 | 平台不允许网页调用，**网页版的平台列表里已隐藏**（`providers.ts` 的 `webUnsupported`），App 里正常 |
-| 本机 Ollama | 电脑上要设置环境变量 `OLLAMA_ORIGINS=*`；https 网页只能连 `http://localhost`，连不了局域网其他电脑（浏览器拦截混合内容） |
+| 本机 Ollama | 电脑上要设置环境变量 `OLLAMA_ORIGINS=https://你的域名`，只放行你自己的网站（不要写 `*`，那样任何网页都能调用这台电脑上的 Ollama）；https 网页只能连 `http://localhost`，连不了局域网其他电脑（浏览器拦截混合内容） |
 
 平台政策会变。用户反馈某个平台网页版用不了时，在浏览器里对它的接口发一次 OPTIONS 预检看有没有 `Access-Control-Allow-Origin`。
 
@@ -130,4 +132,9 @@ ssh user@server 'cd ~/tianji && setsid nohup python3 serve-lan.py web 8080 > ser
 ## 6. 发布新版本
 
 重新 `npm run build:web` 并上传（或推送仓库让平台自动构建）。脚本和图片文件名带内容哈希，可以长期缓存；
-`index.html` 不缓存，用户刷新页面就是新版。
+`index.html` 不缓存（Cloudflare Pages、Vercel、Netlify 默认就是每次重新确认，Nginx 配置里写了 `no-cache`），用户刷新页面就是新版。
+
+**发新版时正开着页面的用户**：每个页面是单独的脚本，点进还没打开过的页面时，旧版的脚本可能已经不在了。应用会自动刷新一次换成新版；
+仍然失败才提示「页面没有加载出来」（`apps/app/src/components/AppErrorBoundary.tsx`）。
+
+找不到脚本时要返回 404：如果返回 `index.html`，浏览器会按脚本的缓存规则把这个网页存一年。各平台的配置都已处理好，换别的托管时要保证 `/_expo/`、`/assets/`、`/fonts/` 不参与单页应用回退。

@@ -1,6 +1,7 @@
 import { Solar } from 'lunar-typescript';
 
 import { computeLifeChart } from './lifeChart';
+import { lunarBirthday } from './lunarCalendar';
 import { computePersona } from './persona';
 import type { BaziChart } from './types';
 
@@ -20,7 +21,7 @@ export function describeChartForAI(chart: BaziChart, now: Date = new Date()): st
   lines.push(`出生（排盘用时间）：公历 ${chart.solarText}；农历 ${chart.lunarText}；生肖${chart.shengXiao}；${chart.xingZuo}`);
   const notes = correctionNotesForAI(chart);
   if (notes.length) lines.push(`时间校正：${notes.join('；')}`);
-  lines.push(`当前时间：${thisYear} 年（虚岁 ${nominalAge(chart, now)}）`);
+  lines.push(`当前时间：${thisYear} 年（虚岁 ${nominalAge(chart, now)}）${beforeLiChunNote(now)}`);
 
   if (chart.timeUnknown) {
     lines.push('', '【三柱（六字）——出生时辰不详】');
@@ -56,6 +57,8 @@ export function describeChartForAI(chart: BaziChart, now: Date = new Date()): st
 
   lines.push('', '【大运】');
   lines.push(`${chart.yun.startDesc}，${chart.yun.forward ? '顺排' : '逆排'}`);
+  // 大运、流年的岁数 = 公历年份差 + 1；元旦到春节之间出生的人，虚岁要再多一岁，不说明会和上面的虚岁对不上
+  if (chart.yun.daYun[0].startYear > lunarBirthday(chart).getYear()) lines.push('（命主生在元旦和春节之间：下面大运、流年标的岁数按公历年份算，比虚岁小 1 岁）');
   chart.yun.daYun.forEach((d, idx) => {
     if (!d.ganZhi) return;
     const cur = idx === chart.yun.currentIndex ? '（当前）' : '';
@@ -84,10 +87,16 @@ function correctionNotesForAI(chart: BaziChart): string[] {
 
 /** 虚岁：按农历年（春节）计算，出生那年算 1 岁 */
 function nominalAge(chart: BaziChart, now: Date): number {
-  const [y, m, d] = chart.solarText.slice(0, 10).split('-').map(Number);
-  const born = Solar.fromYmd(y, m, d).getLunar().getYear();
+  const born = lunarBirthday(chart).getYear();
   const cur = Solar.fromYmd(now.getFullYear(), now.getMonth() + 1, now.getDate()).getLunar().getYear();
   return cur - born + 1;
+}
+
+/** 元旦到立春之间，流年还是上一年的 */
+function beforeLiChunNote(now: Date): string {
+  const gz = Solar.fromDate(now).getLunar().getYearInGanZhiExact();
+  const year = now.getFullYear();
+  return gz === Solar.fromYmd(year, 6, 1).getLunar().getYearInGanZhiExact() ? '' : `；还没到立春，流年仍按 ${year - 1} ${gz}年算`;
 }
 
 function luckCn(l: 'good' | 'neutral' | 'bad') {

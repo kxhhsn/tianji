@@ -47,7 +47,8 @@ export default function EditProfileScreen() {
         submitLabel={t('form.submitEdit')}
         onSubmit={(input) => {
           updateProfile(profile.id, input);
-          router.replace(`/chart/${profile.id}`);
+          // 从命盘页进来的就回到那一页（用 replace 会叠出两个命盘页，返回时先看到旧的）；不是的话打开命盘页
+          router.dismissTo(`/chart/${profile.id}`);
         }}
       />
     </PageScrollView>

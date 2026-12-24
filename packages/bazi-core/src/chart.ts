@@ -18,6 +18,7 @@ import {
   type ResolvedBirthTime,
   type WallTime,
 } from './solarTime';
+import { lunarOfBirth } from './lunarCalendar';
 import { computeShenSha } from './shensha';
 import { changSheng, computeRelations } from './relations';
 import { formatUtcOffset } from './timezone';
@@ -114,7 +115,6 @@ export interface PillarContext {
   lunarB: Lunar;
   /** 出生地排盘时间的八字：取日柱、时柱 */
   ecL: EightChar;
-  lunarL: Lunar;
   solarL: Solar;
   raw: RawPillar[];
 }
@@ -144,7 +144,7 @@ export function pillarContext(r: Pick<ResolvedBirthTime, 'local' | 'beijing'>, s
     { key: 'day', gan: l.ec.getDayGan() as TianGan, zhi: l.ec.getDayZhi() as DiZhi },
   ];
   if (withHour) raw.push({ key: 'time', gan: l.ec.getTimeGan() as TianGan, zhi: l.ec.getTimeZhi() as DiZhi });
-  return { ecB: b.ec, lunarB: b.lunar, ecL: l.ec, lunarL: l.lunar, solarL: l.solar, raw };
+  return { ecB: b.ec, lunarB: b.lunar, ecL: l.ec, solarL: l.solar, raw };
 }
 
 /** 命宫（与 lunar-typescript EightChar.getMingGong 同一算法：月支取节气月，时支取当地时间） */
@@ -187,10 +187,11 @@ export function computeChart(input: BirthInput, options: ComputeOptions = {}): B
   const timeUnknown = !!input.timeUnknown;
   const { clock, resolved } = resolveInputTime(input);
   const sect = sectOf(input.ziHourMode);
-  // 时辰不详：日柱按日历日（当天中午），年月柱按 hour/minute 对应的出生时刻（交节当天由「模糊生辰」给出）
+  // 时辰不详：公历、农历、日柱都按出生地的日历日（当天中午），不受夏令时、时区换算影响；
+  // 年月柱按 hour/minute 对应的出生时刻（只在交节当天有区别，由「模糊生辰」给出）
   const local = timeUnknown ? { ...clock, hour: 12, minute: 0 } : resolved.local;
   const ctx = pillarContext({ local, beijing: resolved.beijing }, sect, !timeUnknown);
-  const { raw, ecB, lunarB, lunarL, solarL } = ctx;
+  const { raw, ecB, lunarB, solarL } = ctx;
   const dayGan = raw[2].gan;
 
   const shenSha = computeShenSha(raw, LunarUtil.getXunKong(raw[2].gan + raw[2].zhi));
@@ -225,18 +226,23 @@ export function computeChart(input: BirthInput, options: ComputeOptions = {}): B
   const strength = computeStrength(raw);
   const favorable = computeFavorable(raw, strength, wuXing);
   const now = options.now ?? new Date();
-  const yun = computeYun(ecB, dayGan, { yearZhi: raw[0].zhi, dayZhi: raw[2].zhi }, input.gender, favorable, now.getFullYear());
-  if (timeUnknown) yun.startDesc += L('（时辰不详，按当天中午估算）', ' (birth hour unknown; estimated from noon)');
+  const estimate = timeUnknown ? unknownHourYunBasis(input, clock, ecB, sect) : undefined;
+  const yun = computeYun(estimate?.ec ?? ecB, dayGan, { yearZhi: raw[0].zhi, dayZhi: raw[2].zhi }, input.gender, favorable, now.getFullYear());
+  if (estimate) {
+    yun.startDesc += estimate.noon
+      ? L('（时辰不详，按当天中午估算）', ' (birth hour unknown; estimated from noon)')
+      : L(`（时辰不详，按当天 ${wallHm(clock)} 估算）`, ` (birth hour unknown; estimated from ${wallHm(clock)})`);
+  }
 
   const profile = L(DAY_MASTER_PROFILE, DAY_MASTER_PROFILE_EN)[dayGan];
-  const lunarDate = lunarDateText(lunarL);
+  const lunarDate = lunarDateText(lunarOfBirth(local, input.ziHourMode));
   const timeZhi = raw[3]?.zhi;
   const yearGanIndex = lunarB.getYearGanIndexExact();
 
   const chart: BaziChart = {
     version: 1,
     input,
-    solarText: timeUnknown ? resolved.info.usedTime.slice(0, 10) : resolved.info.usedTime,
+    solarText: timeUnknown ? resolved.info.clockTime.slice(0, 10) : resolved.info.usedTime,
     lunarText: timeUnknown
       ? L(`${lunarDate} 时辰不详`, `${lunarDate} · hour unknown`)
       : L(`${lunarDate} ${timeZhi}时`, `${lunarDate} · ${ZHI_EN[timeZhi!]} hour`),
@@ -268,13 +274,24 @@ export function computeChart(input: BirthInput, options: ComputeOptions = {}): B
   return chart;
 }
 
+/**
+ * 时辰不详时，起运从哪一刻算：当天中午（不看 hour/minute，否则同一天会差出几个月）。
+ * 例外是交节当天由「模糊生辰」拆出来的候选：中午和所选时段分在交节两侧时，中午的年月柱都不对，改用所选时刻。
+ */
+function unknownHourYunBasis(input: BirthInput, clock: WallTime, ecB: EightChar, sect: 1 | 2): { ec: EightChar; noon: boolean } {
+  const atNoon = resolveBirthTime({ ...clock, hour: 12, minute: 0 }, { location: input.location, useTrueSolarTime: false, autoDst: input.autoDst ?? true });
+  const ec = eightChar(atNoon.beijing, sect).ec;
+  const sameMonth = ec.getYear() === ecB.getYear() && ec.getMonth() === ecB.getMonth();
+  return sameMonth ? { ec, noon: true } : { ec: ecB, noon: false };
+}
+
 /** 时辰不详时，时间校正只保留时区相关说明（真太阳时、夏令时对三柱没有意义） */
 function timeUnknownCorrection(r: ResolvedBirthTime): BaziChart['timeCorrection'] {
   const info = r.info;
   return {
     ...info,
     clockTime: info.clockTime.slice(0, 10),
-    usedTime: info.usedTime.slice(0, 10),
+    usedTime: info.clockTime.slice(0, 10),
     dstApplied: false,
     trueSolarApplied: false,
     offsetMinutes: 0,
@@ -294,6 +311,7 @@ function keepNotes(info: ResolvedBirthTime['info'], keep: (kind: string) => bool
 // ───────────────────────── 排盘提醒 ─────────────────────────
 
 const pad = (n: number) => String(n).padStart(2, '0');
+const wallHm = (t: WallTime) => `${pad(t.hour)}:${pad(t.minute)}`;
 
 function momentOf(t: WallTime): BirthMoment {
   return { calendar: 'solar', year: t.year, month: t.month, day: t.day, hour: t.hour, minute: t.minute };
@@ -333,7 +351,7 @@ function yearMonthAt(utcMs: number): string {
 function computeNotices(input: BirthInput, clock: WallTime, r: ResolvedBirthTime, sect: 1 | 2): ChartNotice[] {
   const notices: ChartNotice[] = [];
   const autoDst = input.autoDst ?? true;
-  const hm = (t: WallTime) => `${pad(t.hour)}:${pad(t.minute)}`;
+  const hm = wallHm;
 
   if (input.timeUnknown) {
     notices.push({

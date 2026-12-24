@@ -21,6 +21,7 @@ import { Fonts, Layout, getDailyLevelToken, getLotLevelToken } from '@/constants
 import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
 import {
   useAlmanac,
+  useBeforeLiChun,
   useDailyFortune,
   useDailyLot,
   useFamilyFortunes,
@@ -31,6 +32,7 @@ import {
 import { useFormat, useLocale, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
 import { useReminderSettings } from '@/lib/reminder';
+import { useToday } from '@/lib/today';
 import type { UiKey } from '@/locales/zh-Hans';
 import { useProfilesHydrated } from '@/store/profiles';
 import { router } from 'expo-router';
@@ -56,11 +58,12 @@ export default function TodayScreen() {
   const almanac = useAlmanac();
   const reminder = useReminderSettings();
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = useToday().getFullYear();
   const activeProfile = selfProfile ?? profiles[0];
   const fortune = useDailyFortune(activeProfile?.id);
   const dailyLot = useDailyLot(activeProfile?.id);
   const yearFortune = useYearFortune(activeProfile?.id, currentYear);
+  const beforeLiChun = useBeforeLiChun(yearFortune);
   const familyFortunes = useFamilyFortunes();
 
   const fortuneTone = fortune ? getDailyLevelToken(fortune.level, colors) : null;
@@ -394,6 +397,16 @@ export default function TodayScreen() {
               ) : null}
             </View>
           </View>
+          {/* 元旦到立春之间：上面黄历还是上一年的干支，说明一下 */}
+          {beforeLiChun ? (
+            <Text style={styles.yearNote}>
+              {t('year.beforeLiChun', {
+                gz: f.termWith(yearFortune.ganZhi),
+                date: f.date(beforeLiChun.year, beforeLiChun.month, beforeLiChun.day),
+                prev: f.termWith(beforeLiChun.currentGanZhi),
+              })}
+            </Text>
+          ) : null}
         </Card>
       ) : null}
 
@@ -631,6 +644,12 @@ const makeStyles = ({ colors, radius, space }: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 14,
+    },
+    yearNote: {
+      marginTop: 12,
+      fontSize: 12.5,
+      lineHeight: 18,
+      color: colors.secondaryLabel,
     },
     yearScoreBox: {
       width: 64,

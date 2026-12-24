@@ -4,6 +4,7 @@ import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
 import type { DaYunItem, YunInfo } from '@/lib/bazi';
 import { useFormat, useLocale, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -15,7 +16,7 @@ export function DaYunTimeline({ yun }: { yun: YunInfo }) {
   const f = useFormat();
   const { isChinese } = useLocale();
   const [selectedIndex, setSelectedIndex] = useState<number>(yun.currentIndex);
-  const currentYear = new Date().getFullYear();
+  const currentYear = useToday().getFullYear();
 
   const activeDaYun: DaYunItem | undefined =
     yun.daYun[selectedIndex] ?? yun.daYun[yun.currentIndex] ?? yun.daYun[0];

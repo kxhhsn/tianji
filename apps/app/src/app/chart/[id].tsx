@@ -46,6 +46,7 @@ import {
 } from '@/lib/bazi';
 import { useFormat, useLocale, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import { useProfilesHydrated, useProfilesStore } from '@/store/profiles';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
@@ -182,6 +183,7 @@ export default function ChartScreen() {
   const aiReading = useAiReading(id);
   const selfId = useProfilesStore((s) => s.selfId);
   const setSelf = useProfilesStore((s) => s.setSelf);
+  const currentYear = useToday().getFullYear();
 
   const [section, setSection] = useState<ChartSection>('overview');
   const [readingMode, setReadingMode] = useState<ReadingMode>('plain');
@@ -255,7 +257,6 @@ export default function ChartScreen() {
   const showCorrectionBox = tc.notes.length > 0 || tc.foreign;
 
   const overviewReading = c.readings.find((r) => r.key === ('overview' as ReadingKey)) ?? c.readings[0];
-  const currentYear = new Date().getFullYear();
 
   const renderGeJuCard = (defaultProOpen = false) => {
     if (!geJu) return null;
@@ -755,7 +756,8 @@ export default function ChartScreen() {
               {t('chart.lunarLine', { text: c.lunarText })}
               {c.input.location ? ` · ${placeName.location(c.input.location)}` : ''}
             </Text>
-            {tc.foreign ? (
+            {/* 时辰不详时没有「出生时刻」，换算成北京时间没有意义 */}
+            {tc.foreign && !c.timeUnknown ? (
               <Text style={styles.birthLineText}>
                 {t('chart.beijingLine', { time: formatWallText(tc.beijingTime) })}
               </Text>
@@ -787,7 +789,7 @@ export default function ChartScreen() {
                   <Text style={styles.correctionNote}>
                     {t('chart.noteUsedTime', { time: formatWallText(tc.usedTime) })}
                   </Text>
-                  {tc.foreign ? (
+                  {tc.foreign && !c.timeUnknown ? (
                     <Text style={styles.correctionNote}>
                       {t('chart.noteEquivBeijing', { time: formatWallText(tc.beijingTime) })}
                     </Text>
@@ -1073,7 +1075,8 @@ export default function ChartScreen() {
           <View style={styles.sectionStack}>
             <Card category={t('chart.daYunCardTitle')} categoryColor={colors.tint}>
               <Text style={styles.cardHint}>{t('chart.daYunHint')}</Text>
-              <DaYunTimeline yun={c.yun} />
+              {/* 改了生辰后大运会变，用起运日期当 key，让选中项回到新的当前大运 */}
+              <DaYunTimeline key={`${c.yun.startDate}:${c.yun.currentIndex}`} yun={c.yun} />
             </Card>
 
             <GroupedSection title={t('chart.moreLinksTitle')}>

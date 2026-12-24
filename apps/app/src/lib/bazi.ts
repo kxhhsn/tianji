@@ -69,6 +69,7 @@ import {
 import { useCallback, useMemo } from 'react';
 
 import { t, useContentLang, type TKey } from '@/lib/i18n';
+import { useToday } from '@/lib/today';
 import { useProfilesStore, type Profile } from '@/store/profiles';
 
 export * from '@mim/bazi-core';
@@ -83,10 +84,10 @@ export function birthErrorMessage(e: unknown, fallback: TKey = 'error.chart'): s
   return t(fallback);
 }
 
-/** 计算命盘，不抛异常，错误以 message 返回（已按当前语言翻译，可直接展示给用户） */
-export function safeComputeChart(input: BirthInput): ChartResult {
+/** 计算命盘，不抛异常，错误以 message 返回（已按当前语言翻译，可直接展示给用户）；now 用来判断当前大运 */
+export function safeComputeChart(input: BirthInput, now?: Date): ChartResult {
   try {
-    return { status: 'ok', chart: computeChart(input) };
+    return { status: 'ok', chart: computeChart(input, { now }) };
   } catch (e) {
     if (!(e instanceof BirthInputError)) console.error(e);
     return { status: 'error', message: birthErrorMessage(e) };
@@ -115,16 +116,22 @@ export function useSelfProfile(): Profile | undefined {
 export function useChart(profileId: string | undefined): ChartResult | undefined {
   const profile = useProfile(profileId);
   const lang = useContentLang();
-  return useMemo(() => (profile ? withContentLang(lang, () => safeComputeChart(profile.input)) : undefined), [profile, lang]);
+  const today = useToday();
+  return useMemo(
+    () => (profile ? withContentLang(lang, () => safeComputeChart(profile.input, today)) : undefined),
+    [profile, lang, today],
+  );
 }
 
-/** 个人每日运势；date 传 'YYYY-MM-DD' 或 Date，默认今天 */
+/** 个人每日运势；date 默认今天（过零点自动更新，下同） */
 export function useDailyFortune(profileId: string | undefined, date?: Date): DailyFortune | undefined {
   const chart = useChart(profileId);
   const lang = useContentLang();
-  const key = date ? date.toDateString() : new Date().toDateString();
+  const today = useToday();
+  const day = date ?? today;
+  const key = day.toDateString();
   return useMemo(
-    () => (chart?.status === 'ok' ? withContentLang(lang, () => computeDaily(chart.chart, date ?? new Date())) : undefined),
+    () => (chart?.status === 'ok' ? withContentLang(lang, () => computeDaily(chart.chart, day)) : undefined),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [chart, key, lang],
   );
@@ -132,10 +139,12 @@ export function useDailyFortune(profileId: string | undefined, date?: Date): Dai
 
 /** 通用黄历（不需要档案） */
 export function useAlmanac(date?: Date): Almanac {
-  const key = date ? date.toDateString() : new Date().toDateString();
+  const today = useToday();
+  const day = date ?? today;
+  const key = day.toDateString();
   const lang = useContentLang();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => withContentLang(lang, () => getAlmanac(date ?? new Date())), [key, lang]);
+  return useMemo(() => withContentLang(lang, () => getAlmanac(day)), [key, lang]);
 }
 
 /** 两个档案合婚 */
@@ -153,7 +162,11 @@ export function useHeHun(aId: string | undefined, bId: string | undefined): HeHu
 export function useLifeChart(profileId: string | undefined): LifeChartData | undefined {
   const chart = useChart(profileId);
   const lang = useContentLang();
-  return useMemo(() => (chart?.status === 'ok' ? withContentLang(lang, () => computeLifeChart(chart.chart)) : undefined), [chart, lang]);
+  const today = useToday();
+  return useMemo(
+    () => (chart?.status === 'ok' ? withContentLang(lang, () => computeLifeChart(chart.chart, today)) : undefined),
+    [chart, lang, today],
+  );
 }
 
 /** 月度运势日历；month 为 1–12 */
@@ -170,9 +183,11 @@ export function useMonthFortune(profileId: string | undefined, year: number, mon
 export function useDailyLot(profileId: string | undefined, date?: Date): DailyLot | undefined {
   const chart = useChart(profileId);
   const lang = useContentLang();
-  const key = date ? date.toDateString() : new Date().toDateString();
+  const today = useToday();
+  const day = date ?? today;
+  const key = day.toDateString();
   return useMemo(
-    () => (chart?.status === 'ok' ? withContentLang(lang, () => drawDailyLot(chart.chart, date ?? new Date())) : undefined),
+    () => (chart?.status === 'ok' ? withContentLang(lang, () => drawDailyLot(chart.chart, day)) : undefined),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [chart, key, lang],
   );
@@ -186,8 +201,6 @@ export function usePersona(profileId: string | undefined): Persona | undefined {
 }
 
 // ───────────────────────── 第五轮新增 ─────────────────────────
-
-const todayKey = () => new Date().toDateString();
 
 /** 用某档案的命盘算点什么；档案不存在或排盘失败返回 undefined。depKey 变化时重新计算 */
 function useFromChart<T>(profileId: string | undefined, fn: (chart: BaziChart) => T, depKey: string | number = ''): T | undefined {
@@ -218,6 +231,20 @@ export function useChengGu(profileId: string | undefined): ChengGuResult | null 
 /** 流年运程（某一年 + 12 个流月）；年份超出命盘大运范围时返回 undefined */
 export function useYearFortune(profileId: string | undefined, year: number): YearFortune | undefined {
   return useFromChart(profileId, (c) => computeYearFortune(c, year), year);
+}
+
+/**
+ * 流年从立春算起，元旦到立春之间「今年」的流年还没开始。看的是今年、又还没到立春时，
+ * 返回立春的日期和现在仍在走的上一年干支；其余情况返回 undefined
+ */
+export function useBeforeLiChun(
+  fortune: YearFortune | undefined,
+): { year: number; month: number; day: number; currentGanZhi: string } | undefined {
+  const today = useToday();
+  const { yearGanZhi } = useAlmanac();
+  if (!fortune || fortune.year !== today.getFullYear() || fortune.ganZhi === yearGanZhi) return undefined;
+  const [year, month, day] = fortune.months[0].start.split('-').map(Number);
+  return { year, month, day, currentGanZhi: yearGanZhi };
 }
 
 /** 流年对比：同一个人的两年 */
@@ -263,12 +290,13 @@ export interface FamilyFortune {
 export function useFamilyFortunes(date?: Date): FamilyFortune[] {
   const profiles = useProfiles();
   const selfId = useProfilesStore((s) => s.selfId);
-  const key = date ? date.toDateString() : todayKey();
+  const today = useToday();
+  const d = date ?? today;
+  const key = d.toDateString();
   const lang = useContentLang();
   return useMemo(() => withContentLang(lang, () => {
-    const d = date ?? new Date();
     const list = profiles.map((profile) => {
-      const r = safeComputeChart(profile.input);
+      const r = safeComputeChart(profile.input, today);
       if (r.status !== 'ok') return { profile, isSelf: profile.id === selfId };
       return {
         profile,
@@ -279,7 +307,7 @@ export function useFamilyFortunes(date?: Date): FamilyFortune[] {
     });
     return list.sort((x, y) => (y.daily?.score ?? -1) - (x.daily?.score ?? -1));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [profiles, selfId, key, lang]);
+  }), [profiles, selfId, key, lang, today]);
 }
 
 /** 择吉日：event 见 LUCKY_EVENTS；profileIds 为当事人（可为空）；范围最多一年 */
@@ -302,10 +330,12 @@ export function useLuckyDays(event: LuckyEvent, from: Date, to: Date, profileIds
 
 /** 万年历月视图；month 为 1–12；weekStartsOn 1 = 周一开头（默认），0 = 周日开头 */
 export function useMonthCalendar(year: number, month: number, weekStartsOn: 0 | 1 = 1): MonthCalendar {
-  const key = todayKey();
+  const today = useToday();
   const lang = useContentLang();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => withContentLang(lang, () => getMonthCalendar(year, month, weekStartsOn)), [year, month, weekStartsOn, key, lang]);
+  return useMemo(
+    () => withContentLang(lang, () => getMonthCalendar(year, month, weekStartsOn, today)),
+    [year, month, weekStartsOn, today, lang],
+  );
 }
 
 /** 某年十二生肖犯太岁一览 */
@@ -338,7 +368,8 @@ export function useNameAnalysis(fullName: string, profileId?: string): NameAnaly
 
 /** 紫微斗数星盘（当前大限、流年按今天计算）；null = 时辰不详排不了 */
 export function useZiWei(profileId: string | undefined): ZiWeiChart | null | undefined {
-  return useFromChart(profileId, (c) => computeZiWei(c), todayKey());
+  const today = useToday();
+  return useFromChart(profileId, (c) => computeZiWei(c, today), today.toDateString());
 }
 
 // ═════════════════════════ 第六轮：出生地、模糊生辰 ═════════════════════════
@@ -402,9 +433,11 @@ export function useBirthRange(range: BirthRangeInput | undefined): BirthRangeSta
  */
 export function useFuzzyPrefill(profileId?: string, rangeJson?: string): BirthRangeInput | undefined {
   const profile = useProfile(profileId);
+  const defaultTrueSolar = useProfilesStore((s) => s.settings.useTrueSolarTime);
   return useMemo(() => {
     if (!profile) return undefined;
-    const whole = wholeDayRange(profile.input);
+    // 时辰不详的档案没有存过「是否用真太阳时」，按「我的」里的默认设置
+    const whole = { useTrueSolarTime: !!profile.input.location && defaultTrueSolar, ...wholeDayRange(profile.input) };
     if (rangeJson) {
       try {
         const r = JSON.parse(rangeJson) as Pick<BirthRangeInput, 'from' | 'to' | 'precision'>;
@@ -416,7 +449,7 @@ export function useFuzzyPrefill(profileId?: string, rangeJson?: string): BirthRa
       }
     }
     return whole;
-  }, [profile, rangeJson]);
+  }, [profile, rangeJson, defaultTrueSolar]);
 }
 
 /**

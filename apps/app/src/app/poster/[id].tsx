@@ -22,6 +22,8 @@ import {
 } from '@/lib/bazi';
 import { useFormat, useLocale, useT, useTc } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
+import { embeddedFontCss } from '@/lib/webFonts';
 import type { UiKey } from '@/locales/zh-Hans';
 import { useProfilesHydrated } from '@/store/profiles';
 import * as MediaLibrary from 'expo-media-library';
@@ -73,8 +75,7 @@ function posterWuXingColor(wx: WuXing, themeId: PosterThemeId): string {
   return map[wx];
 }
 
-function todayFormatted(): string {
-  const d = new Date();
+function posterDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
 }
@@ -82,6 +83,9 @@ function todayFormatted(): string {
 function truncateText(s: string, maxLen: number): string {
   return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
 }
+
+/** 网页版标题字体（public/fonts/），导出图片时要嵌进 SVG */
+const WEB_SERIF = 'Noto Serif SC';
 
 /** 3:4 竖版新中式命格海报 SVG（三端一致，Web 端可直接序列化导出高清 PNG） */
 function DestinyPosterSvg({
@@ -97,6 +101,7 @@ function DestinyPosterSvg({
   const f = useFormat();
   const tc = useTc();
   const { isChinese } = useLocale();
+  const today = useToday();
   const displayName = tc(chart.input.name?.trim() || t('poster.ownerFallback'));
   const genderStr = chart.input.gender === 'male' ? t('common.maleTitle') : t('common.femaleTitle');
   const metaLine = `${genderStr} · ${t('common.zodiac', { z: f.termWith(chart.shengXiao) })} · ${chart.xingZuo} · ${f.termWith(chart.strength.level)}`;
@@ -106,7 +111,7 @@ function DestinyPosterSvg({
   });
   const dmBadgeW = isChinese ? 80 : Math.max(96, Math.min(156, Math.round(dmBadgeText.length * 7.8 + 26)));
   const dmBadgeX = 548 - dmBadgeW;
-  const serif = Platform.OS === 'web' ? "'Noto Serif SC', 'Songti SC', Georgia, serif" : Fonts.serif;
+  const serif = Platform.OS === 'web' ? `'${WEB_SERIF}', 'Songti SC', Georgia, serif` : Fonts.serif;
   const sans = Platform.OS === 'web' ? "'PingFang SC', 'Microsoft YaHei', sans-serif" : Fonts.sans;
 
   // 五行小雷达计算
@@ -632,7 +637,7 @@ function DestinyPosterSvg({
         fontFamily={serif}
         fill={theme.textMuted}
       >
-        {tc(t('poster.footerFavorable', { date: todayFormatted(), elements: favorableElements }))}
+        {tc(t('poster.footerFavorable', { date: posterDate(today), elements: favorableElements }))}
       </SvgText>
       <SvgText
         x={544}
@@ -668,6 +673,14 @@ async function downloadPosterPngOnWeb(
   clone.setAttribute('width', String(POSTER_W * 2));
   clone.setAttribute('height', String(POSTER_H * 2));
 
+  const serifText = Array.from(svgEl.querySelectorAll('text'))
+    .filter((el) => getComputedStyle(el).fontFamily.includes(WEB_SERIF))
+    .map((el) => el.textContent ?? '')
+    .join('');
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = await embeddedFontCss(WEB_SERIF, serifText);
+  clone.insertBefore(style, clone.firstChild);
+
   const serializer = new XMLSerializer();
   const svgStr = serializer.serializeToString(clone);
   const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
@@ -680,6 +693,8 @@ async function downloadPosterPngOnWeb(
       image.onerror = () => reject(new Error(errs.render));
       image.src = url;
     });
+    // 等内嵌字体解码完再画，否则第一次导出可能还是备用字体
+    await img.decode().catch(() => undefined);
 
     const canvas = document.createElement('canvas');
     canvas.width = POSTER_W * 2;

@@ -1,9 +1,9 @@
 /**
  * 紫微斗数：用开源库 iztro（MIT）排星盘，转换成本项目的数据契约，并配白话解读。
- * 时间用排盘实际所用的时间（已含真太阳时 / 夏令时校正）。
+ * 时间用排盘实际所用的时间（已含真太阳时 / 夏令时校正），23 点多出生的按所选子时规则归日，和八字日柱一致。
  */
 import { astro } from 'iztro';
-import { Solar } from 'lunar-typescript';
+import { lunarBirthday } from './lunarCalendar';
 import type { BaziChart, DiZhi, ZiWeiChart, ZiWeiPalace, ZiWeiStar } from './types';
 import { isEn } from './lang';
 import { MAJOR_EN, PALACE_MEANING_EN, SUBJECT_EN } from './en/dayPillar';
@@ -102,9 +102,14 @@ export function computeZiWei(chart: BaziChart, now: Date = new Date()): ZiWeiCha
   const [datePart, timePart] = chart.solarText.split(' ');
   const [y, m, d] = datePart.split('-').map(Number);
   const hour = Number(timePart.split(':')[0]);
-  // iztro 时辰序号：0 早子时（0–1 点）… 11 亥时，12 晚子时（23–24 点）
-  const timeIndex = hour === 23 ? 12 : Math.floor((hour + 1) / 2);
-  const a = astro.bySolar(`${y}-${m}-${d}`, timeIndex, chart.input.gender === 'male' ? '男' : '女', true, 'zh-CN');
+  // 哪一天由我们自己按子时规则定好再交给 iztro（它对晚子时默认一律算第二天，会和日柱、农历生日对不上）；
+  // 所以时辰序号只用 0–11：0 子时、1 丑时 … 11 亥时，23 点多也传 0
+  const lunar = lunarBirthday(chart);
+  const day = lunar.getSolar();
+  const timeIndex = hour === 23 ? 0 : Math.floor((hour + 1) / 2);
+  const a = astro.bySolar(`${day.getYear()}-${day.getMonth()}-${day.getDay()}`, timeIndex, chart.input.gender === 'male' ? '男' : '女', true, 'zh-CN');
+  // 23 点换日的规则下没有早晚子时之分
+  const time = timeIndex > 0 ? a.time : chart.input.ziHourMode === 'whole' ? '子时' : hour === 23 ? '晚子时' : '早子时';
 
   const raw = a.palaces;
   const majorsAt = (idx: number) => raw[idx].majorStars.map((s) => s.name);
@@ -159,17 +164,14 @@ export function computeZiWei(chart: BaziChart, now: Date = new Date()): ZiWeiCha
     `感情（夫妻宫）：${starPhrase('夫妻', byName('夫妻').majorStars.map((s) => s.name)) || '夫妻宫空宫，感情受对方影响较大，宜多沟通'}。`,
     `你是${a.fiveElementsClass}，命主${a.soul}、身主${a.body}；现在走${decadalName.endsWith('宫') ? decadalName : `${decadalName}宫`}大限（${decadalRaw.decadal.range[0]}–${decadalRaw.decadal.range[1]} 岁）。`,
       ];
-  const lunarEn = () => {
-    const l = Solar.fromYmdHms(y, m, d, hour, 0, 0).getLunar();
-    return `${l.getYear()}, ${lunarMonthEn(`${l.getMonthInChinese()}月`)}, day ${l.getDay()}`;
-  };
+  const lunarEn = () => `${lunar.getYear()}, ${lunarMonthEn(`${lunar.getMonthInChinese()}月`)}, day ${lunar.getDay()}`;
 
   return {
     fiveElementsClass: a.fiveElementsClass,
     soul: a.soul,
     body: a.body,
     lunarDate: isEn() ? lunarEn() : a.lunarDate,
-    time: a.time,
+    time,
     soulZhi: a.earthlyBranchOfSoulPalace as DiZhi,
     bodyZhi: a.earthlyBranchOfBodyPalace as DiZhi,
     palaces,

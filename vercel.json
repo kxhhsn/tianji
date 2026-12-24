@@ -6,7 +6,7 @@
   "outputDirectory": "apps/app/dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!_expo/|assets/|fonts/).*)",
       "destination": "/index.html"
     }
   ],

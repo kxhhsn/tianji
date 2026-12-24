@@ -10,6 +10,9 @@ import { Platform } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+// 任何页面出错（含网页版脚本加载失败）时显示提示，而不是整屏空白
+export { AppErrorBoundary as ErrorBoundary } from '@/components/AppErrorBoundary';
+
 SplashScreen.preventAutoHideAsync();
 
 /**

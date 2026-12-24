@@ -499,7 +499,8 @@ function FuzzyInner({
     if (!adoptingCandidate || !targetProfile) return;
     const id = adopt(adoptingCandidate, { profileId: targetProfile.id });
     setAdoptingCandidate(null);
-    router.replace(`/chart/${id}`);
+    // 从命盘页进来推算时辰的，回到原来那一页（同 edit/[id].tsx）
+    router.dismissTo(`/chart/${id}`);
   };
 
   const confirmAdoptNew = () => {

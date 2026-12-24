@@ -2,10 +2,12 @@
 
 核心库里有几份数据是脚本生成的，**不要手改生成文件**，改种子表后重新生成。脚本都在 `scripts/data/`，用系统自带的 Python 3（不需要第三方包）。
 
+第三方数据的来源要在三处写明：App「我的 → 数据来源」（`me.dataSourceText`，7 种语言）、README「致谢」、[licenses/README.md](../licenses/README.md)。换数据源时一起改。
+
 ## 1. 海外国家与城市 `packages/bazi-core/src/worldData.ts`
 
 - 种子表：`scripts/data/world_seed.txt`（国家代码、中文国名、洲，城市「英文名=中文名」，同名城市用 `@纬度,经度` 消歧，GeoNames 里没有的小地方用 `~纬度,经度,时区` 直接给出）。
-- 坐标与时区：GeoNames `cities15000`（CC BY 4.0，https://www.geonames.org，需要在「关于」页注明来源）。
+- 坐标与时区：GeoNames `cities15000`（CC BY 4.0，https://www.geonames.org）。
 
 ```bash
 mkdir -p /tmp/geo && cd /tmp/geo

@@ -15,7 +15,9 @@ for (const [n, chars] of Object.entries(KANGXI_STROKES)) {
   for (const ch of chars) STROKES.set(ch, Number(n));
 }
 const TRAD = new Map<string, string>();
-for (let i = 0; i + 1 < TRAD_PAIRS.length; i += 2) TRAD.set(TRAD_PAIRS[i], TRAD_PAIRS[i + 1]);
+// 表里有生僻字（占两个 UTF-16 单元），要按「字」拆开再配对，直接用下标取会从第一个生僻字起整段错位
+const tradChars = Array.from(TRAD_PAIRS);
+for (let i = 0; i + 1 < tradChars.length; i += 2) TRAD.set(tradChars[i], tradChars[i + 1]);
 
 const COMPOUND_SURNAMES = (
   '欧阳 太史 端木 上官 司马 东方 独孤 南宫 万俟 闻人 夏侯 诸葛 尉迟 公羊 赫连 澹台 皇甫 宗政 濮阳 公冶 太叔 申屠 公孙 慕容 仲孙 ' +
@@ -23,6 +25,14 @@ const COMPOUND_SURNAMES = (
   '百里 呼延 东郭 南门 羊舌 微生 公户 公玉 公仪 梁丘 公仲 公上 公门 公山 公坚 左丘 公伯 西门 公祖 第五 公乘 贯丘 公皙 南荣 ' +
   '东里 东宫 仲长 子书 子桑 即墨 达奚 褚师'
 ).split(' ');
+
+/** 繁体字 → 简体字，只用来认复姓（歐陽、諸葛、司馬……）；表里没有的几个姓氏用字在这里补 */
+const SIMPLIFIED = new Map<string, string>([['臺', '台'], ['穀', '谷'], ['鐘', '钟']]);
+for (const [simp, trad] of TRAD) if (!SIMPLIFIED.has(trad)) SIMPLIFIED.set(trad, simp);
+
+function isCompoundSurname(two: string[]): boolean {
+  return COMPOUND_SURNAMES.includes(two.map((c) => SIMPLIFIED.get(c) ?? c).join(''));
+}
 
 /** 81 数理：吉凶 + 白话含义（超过 81 减 80 循环） */
 export const SHU_LI: [NameLuck, string][] = [
@@ -172,14 +182,13 @@ function sanCaiOf(tian: WuXing, ren: WuXing, di: WuXing): NameAnalysis['sanCai']
   return { config: `${tian}${ren}${di}`, luck, text };
 }
 
-/** 拆分姓名：识别复姓，名字 1–3 个字 */
+/** 拆分姓名：识别复姓（简体、繁体写法都认），名字 1–3 个字 */
 export function splitName(fullName: string): { surname: string[]; given: string[] } {
   const chars = Array.from(fullName.replace(/\s/g, ''));
   if (chars.length < 2 || chars.length > 5 || chars.some((c) => !/\p{Script=Han}/u.test(c))) {
     throw new BirthInputError('请输入 2–5 个汉字的姓名', 'name');
   }
-  const two = chars.slice(0, 2).join('');
-  const sLen = chars.length >= 3 && COMPOUND_SURNAMES.includes(two) ? 2 : 1;
+  const sLen = chars.length >= 3 && isCompoundSurname(chars.slice(0, 2)) ? 2 : 1;
   return { surname: chars.slice(0, sLen), given: chars.slice(sLen) };
 }
 

@@ -2,7 +2,8 @@
 /**
  * 本地预览网页版的正式构建（npm run preview:web）。
  *
- * 行为与线上托管一致：真实文件优先；其他地址一律返回 index.html（单页应用）；
+ * 行为与线上托管一致：真实文件优先；其他地址一律返回 index.html（单页应用），
+ * 但脚本、图片、字体目录里有 404.html，那里找不到文件就返回 404；
  * 响应头按 apps/app/dist/_headers 加（含 CSP），所以这里能用的线上也能用。
  * 用法：npm run build:web && npm run preview:web   →   http://localhost:8080
  *       node scripts/serve-web.mjs [目录] [端口]
@@ -77,8 +78,14 @@ http
       res.writeHead(400).end();
       return;
     }
-    const file = fileAt(urlPath) ?? path.join(root, 'index.html');
-    res.writeHead(200, { ...headersFor(urlPath), 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+    const found = fileAt(urlPath);
+    const missing = found ? null : fileAt(`/${urlPath.split('/')[1]}/404.html`);
+    const file = found ?? missing ?? path.join(root, 'index.html');
+    res.writeHead(missing ? 404 : 200, {
+      ...headersFor(urlPath),
+      ...(missing ? { 'Cache-Control': 'no-store' } : {}),
+      'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream',
+    });
     fs.createReadStream(file).pipe(res);
   })
   .listen(port, () => console.log(`网页版预览：http://localhost:${port}  （目录 ${root}，Ctrl+C 结束）`));

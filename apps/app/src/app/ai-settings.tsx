@@ -120,7 +120,8 @@ export default function AiSettingsScreen() {
       <PageScrollView>
         {selectedProvider ? (
           <ProviderDetailView
-            key={selectedProvider.id}
+            // Key 读出来之前打开的话，读完要重新填一遍表单，否则一保存就把已有的 Key 清空了
+            key={`${selectedProvider.id}:${ai.keysLoaded}`}
             provider={selectedProvider}
             initialConfig={ai.getConfig(selectedProvider.id)}
             isActive={ai.activeProviderId === selectedProvider.id}
@@ -228,22 +229,35 @@ function ProviderDetailView({
   const { colors, type, wuXing } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const t = useT();
-  const [apiKey, setApiKey] = useState(initialConfig.apiKey);
+  const [apiKey, setApiKeyState] = useState(initialConfig.apiKey);
   const [showKey, setShowKey] = useState(false);
-  const [model, setModel] = useState(initialConfig.model);
+  const [model, setModelState] = useState(initialConfig.model);
+  const [testResult, setTestResult] = useState<
+    { ok: true; reply: string; ms: number } | { ok: false; message: string } | null
+  >(null);
   const [baseURL, setBaseURLState] = useState(initialConfig.baseURL || provider.baseURL);
   // 接口地址换了域名：已保存的 Key 不能跟着发到新地址，先清空，让用户确认后重新填写
   const [keyCleared, setKeyCleared] = useState(false);
   const savedOrigin = originOf(initialConfig.baseURL || provider.baseURL);
+  // 改了任何一项，之前的测试结果就不作数了
+  const setApiKey = (val: string) => {
+    setApiKeyState(val);
+    setTestResult(null);
+  };
+  const setModel = (val: string) => {
+    setModelState(val);
+    setTestResult(null);
+  };
   const setBaseURL = (val: string) => {
     setBaseURLState(val);
+    setTestResult(null);
     if (!initialConfig.apiKey) return;
     const sameOrigin = originOf(val.trim() || provider.baseURL) === savedOrigin;
     if (!sameOrigin && apiKey === initialConfig.apiKey) {
-      setApiKey('');
+      setApiKeyState('');
       setKeyCleared(true);
     } else if (sameOrigin && keyCleared && !apiKey) {
-      setApiKey(initialConfig.apiKey);
+      setApiKeyState(initialConfig.apiKey);
       setKeyCleared(false);
     }
   };
@@ -265,9 +279,6 @@ function ProviderDetailView({
   const [modelFilter, setModelFilter] = useState('');
 
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<
-    { ok: true; reply: string; ms: number } | { ok: false; message: string } | null
-  >(null);
 
   const buildDraftConfig = (): AiConfig => ({
     providerId: provider.id,
@@ -275,6 +286,12 @@ function ProviderDetailView({
     model: model.trim(),
     baseURL: baseURL.trim() || provider.baseURL,
   });
+
+  /** 草稿和已保存的不一样（获取模型、测试连接只用草稿，不会保存） */
+  const unsaved =
+    apiKey.trim() !== initialConfig.apiKey ||
+    model.trim() !== initialConfig.model ||
+    (baseURL.trim() || provider.baseURL) !== initialConfig.baseURL;
 
   const persistAll = async () => {
     await onSaveKey(apiKey.trim());
@@ -297,7 +314,6 @@ function ProviderDetailView({
     setModelsError(null);
     setLoadingModels(true);
     try {
-      await persistAll();
       const list = await listModels(buildDraftConfig());
       setFetchedModels(list);
       if (list.length === 0) {
@@ -314,7 +330,6 @@ function ProviderDetailView({
     setTestResult(null);
     setTesting(true);
     try {
-      await persistAll();
       const res = await testConnection(buildDraftConfig());
       if (res.ok) {
         setTestResult({ ok: true, reply: res.reply, ms: res.ms });
@@ -838,6 +853,9 @@ function ProviderDetailView({
                     reply: testResult.reply || t('aiSettings.testReplyEmpty'),
                   })}
                 </Text>
+                {unsaved ? (
+                  <Text style={styles.testOkReply}>{t('aiSettings.testNotSaved')}</Text>
+                ) : null}
               </>
             ) : (
               <>

@@ -10,7 +10,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...config.android,
     // 应用唯一标识，上架后不可更改
     package: 'com.mim.bazi',
-    versionCode: 12,
+    versionCode: 13,
     // 不进系统云备份：档案和 Key 本来就不在备份范围里，但已排的提醒（标题带档案名字）会被带上
     allowBackup: false,
     // 依赖库默认带入但本应用用不到的权限：悬浮窗（RN 调试用）、指纹/生物识别（secure-store 可选功能）

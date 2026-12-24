@@ -30,6 +30,7 @@ import {
 } from '@/lib/bazi';
 import { useFormat, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import type { UiKey } from '@/locales/zh-Hans';
 import { useProfilesHydrated } from '@/store/profiles';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -84,15 +85,19 @@ export default function DailyScreen() {
   const profiles = useProfiles();
   const selfProfile = useSelfProfile();
 
-  const [selectedDate, setSelectedDate] = useState<Date>(
-    () => parseDateParam(normalizedDateParam) ?? new Date(),
-  );
+  const today = useToday();
+  // 看的是今天时为 null：过了零点自动换到新的一天
+  const unlessToday = (d: Date | null) => (d && !isSameDay(d, today) ? d : null);
+  const [pickedDate, setPickedDate] = useState<Date | null>(() => unlessToday(parseDateParam(normalizedDateParam)));
+  const pickDate = (d: Date) => setPickedDate(unlessToday(d));
+  const selectedDate = pickedDate ?? today;
+  const isToday = isSameDay(selectedDate, today);
   const [prevDateParam, setPrevDateParam] = useState<string | undefined>(normalizedDateParam);
   if (normalizedDateParam !== prevDateParam) {
     setPrevDateParam(normalizedDateParam);
     const parsed = parseDateParam(normalizedDateParam);
     if (parsed) {
-      setSelectedDate(parsed);
+      pickDate(parsed);
     }
   }
 
@@ -125,9 +130,6 @@ export default function DailyScreen() {
   const fallbackAlmanac = useAlmanac(selectedDate);
   const almanac: Almanac = fortune?.almanac ?? fallbackAlmanac;
 
-  const today = new Date();
-  const isToday = isSameDay(selectedDate, today);
-
   const levelPalette = fortune ? getDailyLevelToken(fortune.level, colors) : null;
 
   return (
@@ -140,7 +142,7 @@ export default function DailyScreen() {
           <Pressable
             onPress={() => {
               setDateTip(null);
-              setSelectedDate((d) => addDays(d, -1));
+              pickDate(addDays(selectedDate, -1));
             }}
             hitSlop={8}
             style={({ pressed }) => [styles.dateArrowBtn, pressed && { opacity: 0.65 }]}
@@ -178,7 +180,7 @@ export default function DailyScreen() {
           <Pressable
             onPress={() => {
               setDateTip(null);
-              setSelectedDate((d) => addDays(d, 1));
+              pickDate(addDays(selectedDate, 1));
             }}
             hitSlop={8}
             style={({ pressed }) => [styles.dateArrowBtn, pressed && { opacity: 0.65 }]}
@@ -231,7 +233,7 @@ export default function DailyScreen() {
               <Pressable
                 onPress={() => {
                   setDateTip(null);
-                  setSelectedDate(new Date());
+                  setPickedDate(null);
                 }}
                 style={({ pressed }) => [styles.todayBtn, pressed && { opacity: 0.72 }]}
               >
@@ -492,11 +494,11 @@ export default function DailyScreen() {
         onConfirm={(next) => {
           setDateTip(null);
           if (next.calendar === 'solar') {
-            setSelectedDate(new Date(next.year, next.month - 1, next.day));
+            pickDate(new Date(next.year, next.month - 1, next.day));
           } else {
             const converted = lunarToSolar(next.year, next.month, next.day, next.isLeapMonth);
             if (converted) {
-              setSelectedDate(new Date(converted.year, converted.month - 1, converted.day));
+              pickDate(new Date(converted.year, converted.month - 1, converted.day));
             } else {
               setDateTip(t('daily.invalidLunarTip'));
             }
@@ -515,8 +517,6 @@ export default function DailyScreen() {
           {profiles.map((p, idx) => {
             const selected = activeProfile?.id === p.id;
             const isSelf = selfProfile?.id === p.id;
-            const calPrefix = p.input.calendar === 'lunar' ? t('common.lunar') : t('common.solar');
-            const dateStr = `${calPrefix} ${f.date(p.input.year, p.input.month, p.input.day)}`;
             return (
               <ListRow
                 key={p.id}
@@ -530,7 +530,7 @@ export default function DailyScreen() {
                     {isSelf ? <LevelSeal text={t('common.me')} tone="tint" size="xs" /> : null}
                   </View>
                 }
-                subtitle={dateStr}
+                subtitle={f.birthDate(p.input)}
                 right={selected ? <CheckSymbol size={17} color={colors.tint} /> : undefined}
                 showSeparator={idx < profiles.length - 1}
                 onPress={() => {

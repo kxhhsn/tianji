@@ -11,6 +11,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { useAiCacheStore } from './ai';
+import { purgeLotDraws } from './lotDraws';
 
 export interface Profile {
   id: string;
@@ -75,16 +76,19 @@ export const useProfilesStore = create<ProfilesState>()(
           profiles: s.profiles.map((p) => (p.id === id ? { ...p, input, updatedAt: Date.now() } : p)),
         }));
       },
-      removeProfile: (id) =>
+      removeProfile: (id) => {
+        useAiCacheStore.getState().purgeProfile(id);
+        void purgeLotDraws(id);
         set((s) => {
-          useAiCacheStore.getState().purgeProfile(id);
           const profiles = s.profiles.filter((p) => p.id !== id);
           return { profiles, selfId: s.selfId === id ? (profiles[0]?.id ?? null) : s.selfId };
-        }),
+        });
+      },
       setSelf: (id) => set({ selfId: id }),
       updateSettings: (patch) => set({ settings: { ...get().settings, ...patch } }),
       clearAll: () => {
         useAiCacheStore.getState().clearAll();
+        void purgeLotDraws();
         set({ profiles: [], selfId: null });
       },
       replaceProfiles: (profiles, selfId) => {

@@ -1,6 +1,37 @@
-import { Lunar, LunarYear } from 'lunar-typescript';
+import { Lunar, LunarYear, Solar } from 'lunar-typescript';
 import { isEn } from './lang';
 import { LUNAR_MONTH_EN } from './en/terms';
+import type { BaziChart, BirthInput } from './types';
+
+/** 排盘用的当地时间（年月日时分） */
+interface LocalTime {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+}
+
+/**
+ * 出生时间算农历的哪一天，跟着「子时换日规则」走，和日柱保持一致：
+ *  - 23 点换日（whole）：23:00 以后算第二天
+ *  - 早晚子时（split，默认）：0 点才换日，23 点多仍算当天
+ */
+export function lunarOfBirth(t: LocalTime, ziHourMode: BirthInput['ziHourMode']): Lunar {
+  if (ziHourMode !== 'whole' || t.hour !== 23) return Solar.fromYmdHms(t.year, t.month, t.day, t.hour, t.minute, 0).getLunar();
+  const next = new Date(Date.UTC(t.year, t.month - 1, t.day + 1));
+  return Solar.fromYmdHms(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), 0, t.minute, 0).getLunar();
+}
+
+/**
+ * 命盘主人的农历生日。命盘顶部、称骨、紫微斗数、虚岁都从这里取，
+ * 否则 23 点多出生的人会在不同页面看到两个农历生日。
+ */
+export function lunarBirthday(chart: Pick<BaziChart, 'solarText' | 'input'>): Lunar {
+  // 'YYYY-MM-DD HH:mm'；时辰不详时只有日期，按中午
+  const [year, month, day, hour = 12, minute = 0] = chart.solarText.split(/[- :]/).map(Number);
+  return lunarOfBirth({ year, month, day, hour, minute }, chart.input.ziHourMode);
+}
 
 export interface LunarMonthInfo {
   /** 1-12 */

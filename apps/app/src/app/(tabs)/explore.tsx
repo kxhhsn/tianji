@@ -29,6 +29,7 @@ import { useAiStatus } from '@/lib/ai';
 import { useChart, useProfiles, useSelfProfile } from '@/lib/bazi';
 import { useFormat, useLocale, useT } from '@/lib/i18n';
 import { Text } from '@/lib/i18n/Text';
+import { useToday } from '@/lib/today';
 import { useProfilesHydrated } from '@/store/profiles';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
@@ -63,7 +64,7 @@ export default function ExploreScreen() {
   const sealChar =
     activeProfile?.input.name?.trim().slice(0, 1) ||
     (isChinese ? activeChart?.dayMaster.gan || '命' : activeName.slice(0, 1));
-  const currentYear = new Date().getFullYear();
+  const currentYear = useToday().getFullYear();
 
   return (
     <LargeTitleScreen title={t('tabs.explore')}>
@@ -323,7 +324,6 @@ export default function ExploreScreen() {
           {profiles.map((p, idx) => {
             const selected = activeProfile?.id === p.id;
             const isSelf = selfProfile?.id === p.id;
-            const calPrefix = p.input.calendar === 'lunar' ? t('common.lunar') : t('common.solar');
             return (
               <ListRow
                 key={p.id}
@@ -334,7 +334,7 @@ export default function ExploreScreen() {
                 }
                 subtitle={`${
                   p.input.gender === 'male' ? t('common.maleTitle') : t('common.femaleTitle')
-                } · ${calPrefix} ${f.date(p.input.year, p.input.month, p.input.day)}`}
+                } · ${f.birthDate(p.input)}`}
                 right={selected ? <CheckSymbol size={18} color={colors.tint} /> : undefined}
                 showSeparator={idx < profiles.length - 1}
                 onPress={() => {

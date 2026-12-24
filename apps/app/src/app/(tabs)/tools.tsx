@@ -12,6 +12,7 @@ import {
 import { useTheme, useThemedStyles, type AppTheme } from '@/hooks/use-theme';
 import { useProfiles, useSelfProfile } from '@/lib/bazi';
 import { useT } from '@/lib/i18n';
+import { useToday } from '@/lib/today';
 import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -23,7 +24,7 @@ export default function ToolsScreen() {
   const profiles = useProfiles();
   const selfProfile = useSelfProfile();
   const activeProfile = selfProfile ?? profiles[0];
-  const currentYear = new Date().getFullYear();
+  const currentYear = useToday().getFullYear();
 
   return (
     <LargeTitleScreen title={t('tabs.tools')} subtitle={t('tools.subtitle')}>

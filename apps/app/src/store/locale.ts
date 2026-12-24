@@ -11,10 +11,11 @@ import type { LocaleSetting } from '@/lib/i18n/locales';
 interface LocaleState {
   /** 'system' = 跟随系统 */
   setting: LocaleSetting;
-  /** 上次因切换书写方向而重载应用的时间（防止反复重载） */
+  /** 上次因切换书写方向而重载应用的时间、以及要切到的方向（防止反复重载） */
   directionReloadAt: number;
+  directionReloadRtl?: boolean;
   setSetting: (s: LocaleSetting) => void;
-  markDirectionReload: () => void;
+  markDirectionReload: (rtl: boolean) => void;
 }
 
 export const useLocaleStore = create<LocaleState>()(
@@ -23,13 +24,13 @@ export const useLocaleStore = create<LocaleState>()(
       setting: 'system',
       directionReloadAt: 0,
       setSetting: (setting) => set({ setting }),
-      markDirectionReload: () => set({ directionReloadAt: Date.now() }),
+      markDirectionReload: (rtl) => set({ directionReloadAt: Date.now(), directionReloadRtl: rtl }),
     }),
     {
       name: 'mim-locale',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (s) => ({ setting: s.setting, directionReloadAt: s.directionReloadAt }),
+      partialize: (s) => ({ setting: s.setting, directionReloadAt: s.directionReloadAt, directionReloadRtl: s.directionReloadRtl }),
     },
   ),
 );
